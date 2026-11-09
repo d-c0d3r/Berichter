@@ -13,7 +13,8 @@ from fastapi import (
 )
 from fastapi.responses import FileResponse
 
-from app import crud, schemas, helpers, docxutil
+from app import crud, schemas, helpers
+from app.utils import docxutil
 from app.database import GetAsyncDBSessionDependency
 
 
