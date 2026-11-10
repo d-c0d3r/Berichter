@@ -54,26 +54,6 @@ def create_report_file(report_number: int, target_date: date):
     return report, filepath
 
 
-def update_report_file(target_report_filename: str, target_date: date, content: str):
-
-    # Open and read the report file
-    filepath = os.path.join(settings.REPORTS_DIRECTORY, target_report_filename)
-    report = docx.Document(filepath)
-
-    # Set a cell with a report to update
-    weekday = target_date.weekday()
-    working_row = 1 + weekday
-    table = report.tables[0]
-    row = table.rows[working_row]
-    working_cell = row.cells[1]
-
-    # Update an appropriate report
-    working_cell.paragraphs[0].text = content
-
-    # Save the report file
-    report.save(filepath)
-
-
 def fill_report_file(report_file: models.ReportFile):
 
     report_file_document, report_file_path = create_report_file(
