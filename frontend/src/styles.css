@@ -109,8 +109,8 @@ button svg {
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
   background: #eef3ff;
   color: #27477a;
