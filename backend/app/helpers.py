@@ -1,6 +1,8 @@
 from datetime import date, timedelta
 import shutil
 
+from app.settings import settings
+
 
 def get_week_bounds(target_date: date):
 
@@ -12,3 +14,16 @@ def get_week_bounds(target_date: date):
 
 def new_report_file_from_template(source: str, target: str) -> str:
     return shutil.copy(source, target)
+
+
+def build_report_file_name(report_file_number: int, target_date: date) -> str:
+
+    week_start, week_end = get_week_bounds(target_date)
+
+    target_report_file_name = settings.BERICHTSHEFT_BASE_FILENAME.format(
+        report_file_number=report_file_number,
+        week_start=week_start.strftime("%d.%m.%Y"),
+        week_end=week_end.strftime("%d.%m.%Y"),
+    )
+
+    return target_report_file_name
