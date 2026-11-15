@@ -61,9 +61,10 @@ def fill_report_file(report_file: models.ReportFile):
     if report_file.reports:
         table = report_file_document.tables[0]
 
-        reports_dict = {}
-        for report in report_file.reports:
-            reports_dict[report.report_date.weekday()] = report
+        reports_dict = helpers.get_dictionary_with_reports_from_report_file(
+            report_file=report_file,
+            fill_empty=False
+        )
 
         # For each report in report file update an appropriate row
         for day in range(0, 5):
