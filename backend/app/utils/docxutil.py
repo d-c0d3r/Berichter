@@ -9,14 +9,14 @@ from app.settings import settings
 from app import helpers, models
 
 
-def create_report_file(report_number: int, target_date: date):
+def create_report_file(report_file_number: int, target_date: date):
 
     # Get week bounds
     week_start, week_end = helpers.get_week_bounds(target_date)
 
     # Build a name of the
     target_report_file = settings.BERICHTSHEFT_BASE_FILENAME.format(
-        report_number=report_number,
+        report_file_number=report_file_number,
         week_start=week_start.strftime("%d.%m.%Y"),
         week_end=week_end.strftime("%d.%m.%Y"),
     )
