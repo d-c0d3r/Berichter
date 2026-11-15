@@ -1,4 +1,3 @@
-import io
 import json
 from typing import Literal
 
@@ -44,7 +43,8 @@ class ExportUtil:
             report_files_json[report_file_name] = reports_dict
 
 
-        export_function = getattr(self, f"__export_as_{export_type}", None)
+        export_function = getattr(self, f"_ExportUtil__export_as_{export_type}", None)
+
 
         if export_function:
             exported_bytes = export_function(report_files_json)
