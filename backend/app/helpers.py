@@ -5,6 +5,12 @@ from app.settings import settings
 
 
 def get_week_bounds(target_date: date):
+    """
+    Get the start and end dates of the week containing the target date.
+
+    :param target_date: The target date
+    :return: A tuple containing the start and end dates of the week
+    """
 
     week_start = target_date - timedelta(days=target_date.weekday())
     week_end = week_start + timedelta(days=4)
@@ -13,6 +19,14 @@ def get_week_bounds(target_date: date):
 
 
 def new_report_file_from_template(source: str, target: str) -> str:
+    """
+    Build a new report file from a template file. 
+    The new report file is created by copying the template file to the target location.
+
+    :param source: The path to the source template file
+    :param target: The path to the target location for the new report file
+    :return: The path to the new report file
+    """
     return shutil.copy(source, target)
 
 
