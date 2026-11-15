@@ -14,11 +14,9 @@ def create_report_file(report_file_number: int, target_date: date):
     # Get week bounds
     week_start, week_end = helpers.get_week_bounds(target_date)
 
-    # Build a name of the
-    target_report_file = settings.BERICHTSHEFT_BASE_FILENAME.format(
-        report_file_number=report_file_number,
-        week_start=week_start.strftime("%d.%m.%Y"),
-        week_end=week_end.strftime("%d.%m.%Y"),
+    target_report_file = helpers.build_report_file_name(
+        target_date=target_date,
+        report_file_number=report_file_number
     )
 
     # Create new report file from template and return it's path
