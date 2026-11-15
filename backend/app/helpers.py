@@ -61,7 +61,6 @@ def build_report_file_name(report_file_number: int, target_date: date) -> str:
 
 def get_dictionary_with_reports_from_report_file(
     report_file: models.ReportFile,
-    fill_empty: bool = False
 ):
     """
     Fill the report file dictionary with the given report file reports.
@@ -77,10 +76,5 @@ def get_dictionary_with_reports_from_report_file(
 
     for report in report_file.reports:
         reports_dict[report.report_date.weekday()] = report.content
-
-    if fill_empty:
-        for day in range(0, 5):
-            if reports_dict.get(day) is None:
-                reports_dict[day] = ""
 
     return reports_dict
