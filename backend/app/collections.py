@@ -17,4 +17,4 @@ MEDIA_TYPES = {
 }
 
 
-ExportReportFileType = typing.Literal[*MEDIA_TYPES.keys()]
+ExportReportFileType = typing.Literal["json", "docx", "pdf"]
