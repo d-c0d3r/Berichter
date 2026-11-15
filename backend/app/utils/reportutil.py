@@ -15,18 +15,13 @@ class ExportUtil:
         # Convert the dictionary to a JSON string and encode it to bytes and return it
         return json.dumps(report_files_json, ensure_ascii=False).encode("utf-8")
 
-        return buffer.getvalue()
-
-    def __export_as_docx(self, buffer, report_files_json):
+    def __export_as_docx(self, report_files_json):
         pass
 
-    def __export_as_pdf(self, buffer, report_files_json):
+    def __export_as_pdf(self, report_files_json):
         pass
 
     def export(self, export_type: ExportReportFileType) -> bytes:
-
-        # Create a bytes object to store and return json
-        buffer = io.BytesIO()
 
         # Temporarily store the json in a dictionary
         report_files_json = {}
@@ -43,7 +38,6 @@ class ExportUtil:
             # Get the dictionary with reports from the report file
             reports_dict = helpers.get_dictionary_with_reports_from_report_file(
                 report_file=report_file,
-                fill_empty=False
             )
 
             # Add the dictionary with reports to the report files dictionary
@@ -53,7 +47,7 @@ class ExportUtil:
         export_function = getattr(self, f"__export_as_{export_type}", None)
 
         if export_function:
-            exported_bytes = export_function(buffer, report_files_json)
+            exported_bytes = export_function(report_files_json)
 
             return exported_bytes
 
