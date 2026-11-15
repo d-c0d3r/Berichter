@@ -10,10 +10,10 @@ class ExportUtil:
     def __init__(self, report_files: list[models.ReportFile]):
         self.report_files = report_files
 
-    def __export_as_json(self, buffer, report_files_json):
+    def __export_as_json(self, report_files_json):
 
-        with io.TextIOWrapper(buffer, encoding="utf-8") as text_wrapper:
-            json.dump(report_files_json, text_wrapper, ensure_ascii=False)
+        # Convert the dictionary to a JSON string and encode it to bytes and return it
+        return json.dumps(report_files_json, ensure_ascii=False).encode("utf-8")
 
         return buffer.getvalue()
 
