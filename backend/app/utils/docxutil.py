@@ -39,9 +39,9 @@ def create_report_file(report_file_number: int, target_date: date):
 
     # Fill header's cells with a sign and timestamp
     working_row.cells[0].paragraphs[0].text = settings.FULL_USER_NAME
-    working_row.cells[1].paragraphs[0].text = str(report_number)
+    working_row.cells[1].paragraphs[0].text = str(report_file_number)
     working_row.cells[2].paragraphs[0].text = target_date.strftime("%V")
-    working_row.cells[3].paragraphs[0].text = str(report_number)
+    working_row.cells[3].paragraphs[0].text = str(report_file_number)
     working_row.cells[4].paragraphs[0].text = week_start.strftime("%d.%m")
     working_row.cells[5].paragraphs[0].text = week_end.strftime("%d.%m")
     working_row.cells[6].paragraphs[0].text = str(date.today().year)
@@ -55,7 +55,7 @@ def create_report_file(report_file_number: int, target_date: date):
 def fill_report_file(report_file: models.ReportFile):
 
     report_file_document, report_file_path = create_report_file(
-        report_number=report_file.id, target_date=report_file.week_start
+        report_file_number=report_file.id, target_date=report_file.week_start
     )
 
     if report_file.reports:
