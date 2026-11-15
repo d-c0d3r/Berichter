@@ -59,7 +59,7 @@ def build_report_file_name(report_file_number: int, target_date: date) -> str:
     return target_report_file_name
 
 
-def fill_report_file_dictionary_with_reports(
+def get_dictionary_with_reports_from_report_file(
     report_file: models.ReportFile,
     fill_empty: bool = False
 ):
