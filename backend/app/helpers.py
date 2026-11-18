@@ -1,5 +1,9 @@
 from datetime import date, timedelta
+from io import BytesIO
 import shutil
+
+import docx
+import dxpdf
 
 from app.settings import settings
 from app import models
@@ -78,3 +82,10 @@ def get_dictionary_with_reports_from_report_file(
         reports_dict[report.report_date.weekday()] = report.content
 
     return reports_dict
+
+
+def document_to_pdf_bytes(document) -> bytes:
+    docx_buffer = BytesIO()
+    document.save(docx_buffer)
+
+    return dxpdf.convert(docx_buffer.getvalue()) # type: ignore
