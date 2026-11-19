@@ -7,6 +7,7 @@ requires-python = ">=3.13"
 dependencies = [
     "aiosqlite>=0.22.1",
     "alembic>=1.20.0",
+    "dxpdf>=0.8.1",
     "fastapi[standard]>=0.143.0",
     "httpx>=0.28.1",
     "ollama>=0.6.3",
