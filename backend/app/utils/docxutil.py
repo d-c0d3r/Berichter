@@ -1,4 +1,5 @@
 from datetime import date
+from io import BytesIO
 import os
 
 import docx
@@ -44,14 +45,12 @@ def create_report_file(report_file_number: int, target_date: date):
     working_row.cells[6].paragraphs[0].text = str(date.today().year)
 
     # Save the report file
-    report.save(filepath)
-
-    return report, filepath
+    return report
 
 
-def fill_report_file(report_file: models.ReportFile):
+def fill_docx_and_get_as_bytes(report_file: models.ReportFile):
 
-    report_file_document, report_file_path = create_report_file(
+    report_file_document = create_report_file(
         report_file_number=report_file.id, target_date=report_file.week_start
     )
 
@@ -60,7 +59,6 @@ def fill_report_file(report_file: models.ReportFile):
 
         reports_dict = helpers.get_dictionary_with_reports_from_report_file(
             report_file=report_file,
-            fill_empty=False
         )
 
         # For each report in report file update an appropriate row
@@ -70,13 +68,14 @@ def fill_report_file(report_file: models.ReportFile):
 
             # Update an appropriate report for current day if it exists
             if day in reports_dict.keys():
-                working_cell.paragraphs[0].text = reports_dict[day].content
+                working_cell.paragraphs[0].text = reports_dict[day]
 
-    # Save the report file
-    report_file_document.save(report_file_path)
+    # Save the report to buffer as bytes
+    buffer = BytesIO()
+    report_file_document.save(buffer)
 
     # Return created report file path
-    return report_file_path
+    return buffer.getvalue()
 
 
 def report_files_to_zip(files: list[str]):
