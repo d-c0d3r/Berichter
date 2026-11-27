@@ -1,10 +1,25 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount, nextTick } from 'vue';
-import { dayKey, dateLabel, shiftDay } from '../lib/dates';
+import { dayKey, dateLabel, shiftWorkday, isWeekend, validDay } from '../lib/dates';
 import { MAX_NOTES } from '../lib/api';
 import { copyText } from '../lib/clipboard';
 import Icon from './Icon.vue';
 import Modal from './Modal.vue';
+
+function step(offset: number) {
+  // ±7 дней = ±5 рабочих дней, то есть тот же день недели
+  const workdays = offset === 7 ? 5 : offset === -7 ? -5 : offset;
+  emit('select', shiftWorkday(props.day, workdays));
+}
+
+function pick(event: Event) {
+  const input = event.target as HTMLInputElement;
+  if (!validDay(input.value)) return;
+  const key = isWeekend(input.value) ? shiftWorkday(input.value, 1) : input.value;
+  input.value = key;
+  emit('select', key);
+}
+
 const props = defineProps<{
   day: string;
   notes: string;
@@ -66,9 +81,9 @@ onBeforeUnmount(() => clearTimeout(timer));
 </div>
  <div class="date-controls">
 <div class="date-navigation" role="group" aria-label="Datum wechseln">
- <button v-for="offset in [-7,-1]" :key="offset" type="button" :disabled="busy" :aria-label="`${Math.abs(offset)} Tage zurück`" @click="emit('select',shiftDay(day,offset))">{{offset===-7?'−7':'−1'}}</button>
- <input type="date" aria-label="Berichtsdatum" :value="day" :disabled="busy" @change="emit('select',($event.target as HTMLInputElement).value)">
- <button v-for="offset in [1,7]" :key="offset" type="button" :disabled="busy" :aria-label="`${offset} Tage weiter`" @click="emit('select',shiftDay(day,offset))">+{{offset}}</button>
+<button v-for="offset in [-7,-1]" :key="offset" type="button" :disabled="busy" :aria-label="`${Math.abs(offset)} Tage zurück`" @click="step(offset)">{{offset===-7?'−7':'−1'}}</button>
+ <input type="date" aria-label="Berichtsdatum" :value="day" :disabled="busy" @change="pick">
+ <button v-for="offset in [1,7]" :key="offset" type="button" :disabled="busy" :aria-label="`${offset} Tage weiter`" @click="step(offset)">+{{offset}}</button>
  <button id="today" type="button" :disabled="busy||day===dayKey()" @click="emit('select',dayKey())">Heute</button>
  </div>
 </div>
