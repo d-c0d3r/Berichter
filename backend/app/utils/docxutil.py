@@ -78,15 +78,17 @@ def fill_docx_and_get_as_bytes(report_file: models.ReportFile):
     return buffer.getvalue()
 
 
-def report_files_to_zip(files: list[str]):
+def report_files_to_zip(report_files: list[models.ReportFile]):
+    zip_buffer = BytesIO()
 
-    zip_filename = f"berichter-export-{date.today().strftime('%d-%m-%Y')}.zip"
-    zip_filepath = os.path.join(settings.REPORTS_DIRECTORY, zip_filename)
 
-    with zipfile.ZipFile(
-        file=zip_filepath, compression=zipfile.ZIP_DEFLATED, mode="w"
-    ) as zip_file:
-        for file in files:
-            zip_file.write(file)
 
-    return zip_filepath
+    with zipfile.ZipFile(zip_buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+
+        for report_file in report_files:
+
+            report_file_bytes = fill_docx_and_get_as_bytes(report_file)
+
+            archive.writestr(report_file.filename, report_file_bytes)
+
+    return zip_buffer
