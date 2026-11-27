@@ -1044,6 +1044,10 @@ dialog::backdrop {
   .export-dates {
     grid-template-columns: 1fr;
   }
+
+  .nav-link .nav-badge {
+    transform: translateX(40%);
+  }
 }
 
 @media (max-width: 370px) {
@@ -1060,6 +1064,10 @@ dialog::backdrop {
   .ai-orb {
     display: none;
   }
+
+  .nav-link .nav-badge {
+      transform: translateX(50%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1070,4 +1078,26 @@ dialog::backdrop {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+.nav-icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.nav-link .nav-badge {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #d92d3f;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }

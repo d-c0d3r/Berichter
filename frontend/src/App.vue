@@ -68,7 +68,7 @@ onBeforeUnmount(() => {
 </script>
 <template>
 <a class="skip-link" href="#content">Zum Inhalt</a>
-<Navigation :current="view" @navigate="navigate"/>
+<Navigation :current="view" :missing-count="missing.dates.length" @navigate="navigate"/>
 <main id="content" tabindex="-1">
 <header class="page-header">
 <h1 id="page-title" ref="heading" tabindex="-1">{{descriptions[view][0]}}</h1>

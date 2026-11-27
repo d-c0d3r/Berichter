@@ -2,9 +2,11 @@
 import Icon from './Icon.vue';
 import brandLogo from '../assets/brand/berichter-light.svg';
 import type { View } from '../types';
-defineProps<{
+const props = defineProps<{
   current: View;
+  missingCount?: number;
 }>();
+
 const emit = defineEmits<{
   navigate: [view: View, keyboard: boolean];
 }>();
@@ -30,6 +32,11 @@ function activate(event: MouseEvent, key: View) {
   event.preventDefault();
   emit('navigate', key, event.detail === 0);
 }
+
+function badge(key: View): number {
+  return key === 'offene-berichte' ? (props.missingCount ?? 0) : 0;
+}
+
 </script>
 <template>
 <aside class="sidebar">
@@ -40,9 +47,11 @@ function activate(event: MouseEvent, key: View) {
 <p class="brand-caption">Dein digitales Berichtsheft</p>
 <p class="nav-caption">ARBEITSBEREICH</p>
 <nav aria-label="Hauptnavigation">
-<a v-for="item in items" :key="item.key" :href="`#${item.key}`" class="nav-link" :class="{active:current===item.key}" :aria-current="current===item.key?'page':undefined" @click="activate($event,item.key)">
+<a v-for="item in items" :key="item.key" :href="`#${item.key}`" class="nav-link" :class="{active:current===item.key}" :aria-label="badge(item.key) ? `${item.label}, ${badge(item.key)} fehlend` : undefined" @click="activate($event,item.key)">
+<span class="nav-icon">
 <Icon :name="item.icon"/>
-<span>{{item.label}}</span>
+<span v-if="badge(item.key)" class="nav-badge" aria-hidden="true">{{ badge(item.key) > 99 ? '99+' : badge(item.key) }}</span>
+</span><span>{{item.label}}</span>
 </a>
 </nav>
 </aside>
