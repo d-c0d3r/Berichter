@@ -1,20 +1,22 @@
-from datetime import date, timedelta
-from typing import Annotated
+from datetime import date
+from typing import Annotated, Literal
 import os
+import urllib.parse
 
 from fastapi import (
     Depends,
     APIRouter,
     HTTPException,
-    Path,
-    Query,
+    Response,
     status,
     Request,
+    Query,
+    Path
 )
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 
-from app import crud, schemas, helpers
-from app.utils import docxutil
+from app import crud, schemas, helpers, collections
+from app.utils import ExportUtil, docxutil
 from app.database import GetAsyncDBSessionDependency
 
 
@@ -56,36 +58,46 @@ async def get_reports_for_weeks(
 
     return report_files
 
-
-@report_files_router.post("/archive", response_class=FileResponse)
-async def generate_report_file_and_send_as_zip(
+@report_files_router.post("/archive", response_class=Response)
+async def generate_report_file(
     db: GetAsyncDBSessionDependency,
+    export_type: Annotated[collections.ExportReportFileType, Query()],
     start_date: Annotated[date, Query()],
     end_date: Annotated[date, Query()],
 ):
 
-    start_week_date, _ = helpers.get_week_bounds(start_date)
-    end_week_date, _ = helpers.get_week_bounds(end_date)
-    current_week_date = start_week_date
-
     files = []
 
-    while current_week_date <= end_week_date:
-        current_report_file = await crud.get_report_file_by_date(
-            db=db, target_date=current_week_date, include_reports=True
+
+    if start_date > end_date:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Start date should be less than end date",
         )
 
-        if current_report_file:
-            filepath = docxutil.fill_report_file(report_file=current_report_file)
-            files.append(filepath)
+    report_files = await crud.get_report_files_range(
+        db=db,
+        start_date=start_date,
+        end_date=end_date,
+        include_reports=True
+    )
+    exporter = ExportUtil(report_files=list(report_files))
 
-        current_week_date += timedelta(days=7)
+    exported_reports = exporter.export(export_type=export_type)
+    mime_type = collections.MEDIA_TYPES[export_type]["mime_type"]
+    extension = collections.MEDIA_TYPES[export_type]["extension"]
 
-    zip_file = docxutil.report_files_to_zip(files=files)
+    filename = f"Berichtshefte {start_date.strftime('%Y-%m-%d')}-{end_date.strftime('%Y-%m-%d')}.{extension}"
 
-    return FileResponse(
-        path=zip_file,
-        status_code=200,
-        filename=os.path.basename(zip_file),
-        media_type="applications/zip",
+    encoded_filename = urllib.parse.quote(filename)
+
+    headers = {
+        "Content-Disposition": f"attachment; filename=\"{encoded_filename}\"",
+        "Content-Type": mime_type
+    }
+
+    return Response(
+        content=exported_reports,
+        headers=headers,
+        media_type=mime_type,
     )
