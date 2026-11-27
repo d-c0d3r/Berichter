@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Week } from '../types';
 import Icon from './Icon.vue';
-import { shortDate, shiftDay, dateLabel } from '../lib/dates';
+import { shortDate, weekEnd, dateLabel } from '../lib/dates';
 defineProps<{
   weeks: Week[];
   loading: boolean;
@@ -34,7 +34,7 @@ const emit = defineEmits<{
 <div :aria-busy="loading">
 <details v-for="week in weeks" :key="week.week_start" class="week" :open="opened.has(week.week_start)" @toggle="emit('toggle',week.week_start,($event.target as HTMLDetailsElement).open)">
 <summary>
-<span class="week-title">{{shortDate(week.week_start)}} – {{shortDate(shiftDay(week.week_start,6))}}</span>
+<span class="week-title">{{shortDate(week.week_start)}} – {{shortDate(weekEnd(week.week_start))}}</span>
 <span class="week-meta">{{week.reports.length}} Tagesberichte<span v-if="week.filename"> · {{week.filename}}</span>
 </span>
 </summary>
