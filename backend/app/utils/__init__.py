@@ -1,5 +1,7 @@
 __all__ = (
-    "docxutil"
+    "docxutil",
+    "ExportUtil"
 )
 
 from . import docxutil
+from .exportutil import ExportUtil
