@@ -51,7 +51,7 @@ class ExportUtil:
         try:
             for report_file in self.report_files:
                 docx_bytes = docxutil.fill_docx_and_get_as_bytes(report_file)
-                pdf_bytes = dxpdf.convert(docx_bytes)
+                pdf_bytes = dxpdf.convert(docx_bytes) # type: ignore
                 pdf_buffer = BytesIO(pdf_bytes)
                 pdf_buffers.append(pdf_buffer)
                 writer.append(pdf_buffer)
