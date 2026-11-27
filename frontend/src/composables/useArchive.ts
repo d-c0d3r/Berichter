@@ -34,19 +34,24 @@ export function useArchive() {
     }
   }
   async function refreshSaved(key: string) {
-    // Reload the first page, then insert the saved week even when it is older.
-    await load(true);
+    const start = monday(key);
+    const known = weeks.value.some(w => w.week_start === start);
+    const oldest = weeks.value[weeks.value.length - 1]?.week_start;
+    // Week is older than the loaded part of the list: it will appear via "Weitere Wochen laden".
+    if (!known && hasMore.value && oldest && start < oldest) return;
     const version = revision;
     try {
-      const week = validateWeek(await (await request(`/report-files/${monday(key)}`)).json());
+      const week = validateWeek(await (await request(`/report-files/${start}`)).json());
       if (version !== revision) return;
-      if (week.week_start !== monday(key)) throw new Error('Die Antwort enthält eine andere Woche.');
-      weeks.value = [...weeks.value.filter(w => w.week_start !== week.week_start), week].sort((a, b) => b.week_start.localeCompare(a.week_start));
-      opened.value = new Set([...opened.value, week.week_start]);
+      if (week.week_start !== start) throw new Error('Die Antwort enthält eine andere Woche.');
+      weeks.value = [...weeks.value.filter(w => w.week_start !== start), week].sort((a, b) => b.week_start.localeCompare(a.week_start));
+      // A newly added week shifts server offsets by one.
+      if (!known) offset += 1;
     } catch (e) {
-      if (version === revision) error.value = message(e);
+      if (version === revision && !aborted(e)) error.value = message(e);
     }
   }
+
   function toggle(key: string, open: boolean) {
     const next = new Set(opened.value);
     if (open) next.add(key);else next.delete(key);
