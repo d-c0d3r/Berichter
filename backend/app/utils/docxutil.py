@@ -20,10 +20,7 @@ def create_report_file(report_file_number: int, target_date: date):
     )
 
     # Create new report file from template and return it's path
-    filepath = helpers.new_report_file_from_template(
-        os.path.join(settings.REPORTS_DIRECTORY, settings.TEMPLATE_REPORT_FILENAME),
-        os.path.join(settings.REPORTS_DIRECTORY, target_report_file),
-    )
+    filepath = os.path.join(settings.REPORTS_DIRECTORY, settings.TEMPLATE_REPORT_FILENAME)
 
     # Open the report file
     report = docx.Document(filepath)
