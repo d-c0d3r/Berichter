@@ -7,8 +7,8 @@ MEDIA_TYPES = {
         "extension": "json"
     },
     "docx": {
-        "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "extension": "docx"
+        "mime_type": "application/zip",
+        "extension": "zip"
     },
     "pdf": {
         "mime_type": "application/pdf",
