@@ -28,9 +28,17 @@ function close() {
 <label>Bis (Woche mit diesem Datum)<input v-model="state.end" type="date" required>
 </label>
 </div>
-<p class="muted">Exportiert werden vollständige Wochen von Montag bis Sonntag.</p>
+<p class="muted">Exportiert werden vollständige Wochen von Montag bis Freitag.</p>
 <p v-if="state.mode==='all'" class="muted">Alle Wochen werden aus der API ermittelt, auch noch nicht angezeigte.</p>
-<button class="primary" type="submit">ZIP herunterladen</button>
+<div class="export-format">
+  <label for="export-type">Format</label>
+  <select id="export-type" v-model="state.exportType">
+    <option value="pdf">PDF</option>
+    <option value="docx">DOCX (ZIP)</option>
+    <option value="json">JSON</option>
+  </select>
+</div>
+<button class="primary export-download" type="submit">Herunterladen</button>
 </fieldset>
 <button v-if="state.busy" type="button" @click="state.cancel">Abbrechen</button>
 </form>

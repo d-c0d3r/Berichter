@@ -105,19 +105,21 @@ export async function readGenerated(response: Response, onText: (text: string) =
     reader.releaseLock();
   }
 }
-export function archiveFilename(header: string | null): string {
+export type ExportType = 'json' | 'docx' | 'pdf';
+
+export const EXPORT_EXT: Record<ExportType, string> = { json: 'json', docx: 'zip', pdf: 'pdf' };
+
+export function archiveFilename(header: string | null, type: ExportType): string {
+  const ext = EXPORT_EXT[type];
+  const fallback = `Berichtshefte.${ext}`;
   const raw = header || '';
   const encoded = raw.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
   let name = '';
-  if (encoded) {
-    try {
-      name = decodeURIComponent(encoded[1].trim());
-    } catch {}
-  }
+  if (encoded) { try { name = decodeURIComponent(encoded[1].trim()); } catch {} }
   if (!name) {
     const plain = raw.match(/filename\s*=\s*(?:"([^"]+)"|([^;]+))/i);
-    name = plain ? (plain[1] || plain[2]).trim() : 'Berichte.zip';
+    if (plain) { try { name = decodeURIComponent((plain[1] || plain[2]).trim()); } catch { name = (plain[1] || plain[2]).trim(); } }
   }
   name = name.split(/[\\/]/).pop()?.replace(/[\x00-\x1f\x7f]/g, '') || '';
-  return name && /\.zip$/i.test(name) ? name : 'Berichte.zip';
+  return name && new RegExp(`\\.${ext}$`, 'i').test(name) ? name : fallback;
 }

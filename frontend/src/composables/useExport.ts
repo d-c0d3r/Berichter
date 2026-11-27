@@ -1,17 +1,27 @@
 import { ref, onBeforeUnmount } from 'vue';
-import { request, getWeeks, archiveFilename, message, aborted } from '../lib/api';
-import { monday, shiftDay, validDay, shortDate, dayKey } from '../lib/dates';
+import { request, getWeeks, archiveFilename, message, aborted, type ExportType } from '../lib/api';
+import { monday, weekEnd, validDay, shortDate, dayKey } from '../lib/dates';
+
+const ACCEPT: Record<ExportType, string> = {
+  json: 'application/json, application/octet-stream',
+  docx: 'application/zip, application/octet-stream',
+  pdf: 'application/pdf, application/octet-stream'
+};
+
 export function useExport() {
   const mode = ref<'range' | 'all'>('range'),
+    exportType = ref<ExportType>('pdf'),
     start = ref(monday(dayKey())),
     end = ref(dayKey());
   const busy = ref(false),
     status = ref(''),
     error = ref('');
   let controller: AbortController | undefined;
+
   async function download() {
     if (busy.value) return;
     error.value = '';
+    const type = exportType.value;
     let first = start.value,
       last = end.value;
     if (mode.value === 'range' && (!validDay(first) || !validDay(last) || monday(first) > monday(last))) {
@@ -41,26 +51,30 @@ export function useExport() {
         last = keys[keys.length - 1];
       }
       first = monday(first);
-      last = shiftDay(monday(last), 6);
-      status.value = `ZIP für ${shortDate(first)} – ${shortDate(last)} wird erstellt …`;
+      last = weekEnd(monday(last));
+      status.value = `${type.toUpperCase()} für ${shortDate(first)} – ${shortDate(last)} wird erstellt …`;
       const params = new URLSearchParams({
+        export_type: type,
         start_date: first,
         end_date: last
       });
       const response = await request(`/report-files/archive?${params}`, {
         method: 'POST',
         headers: {
-          Accept: 'application/zip, application/octet-stream'
+          Accept: ACCEPT[type]
         },
         signal: ctrl.signal
       });
-      if (/json|text\/html/i.test(response.headers.get('Content-Type') || '')) throw new Error('Die API hat kein ZIP-Archiv zurückgegeben.');
+      const contentType = response.headers.get('Content-Type') || '';
+      if (/text\/html/i.test(contentType) || (type !== 'json' && /json/i.test(contentType))) {
+        throw new Error('Die API hat keine Exportdatei zurückgegeben.');
+      }
       const blob = await response.blob();
-      if (!blob.size) throw new Error('Das Archiv ist leer.');
+      if (!blob.size) throw new Error('Die Exportdatei ist leer.');
       const url = URL.createObjectURL(blob),
         link = document.createElement('a');
       link.href = url;
-      link.download = archiveFilename(response.headers.get('Content-Disposition'));
+      link.download = archiveFilename(response.headers.get('Content-Disposition'), type);
       document.body.append(link);
       link.click();
       link.remove();
@@ -74,12 +88,14 @@ export function useExport() {
       controller = undefined;
     }
   }
+
   function cancel() {
     controller?.abort();
   }
   onBeforeUnmount(cancel);
   return {
     mode,
+    exportType,
     start,
     end,
     busy,
