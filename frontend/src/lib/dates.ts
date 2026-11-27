@@ -28,3 +28,23 @@ export function dateLabel(key: string): string {
 export function shortDate(key: string): string {
   return new Date(`${key}T12:00:00`).toLocaleDateString("de-DE");
 }
+
+export function weekEnd(mondayKey: string): string {
+  return shiftDay(mondayKey, 4);
+}
+
+export function isWeekend(key: string): boolean {
+  const day = new Date(`${key}T12:00:00`).getDay();
+  return day === 0 || day === 6;
+}
+
+export function shiftWorkday(key: string, offset: number): string {
+  const dir = offset < 0 ? -1 : 1;
+  let steps = Math.abs(offset);
+  let result = key;
+  while (steps > 0) {
+    result = shiftDay(result, dir);
+    if (!isWeekend(result)) steps--;
+  }
+  return result;
+}
