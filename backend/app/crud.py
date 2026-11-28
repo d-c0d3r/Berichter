@@ -26,7 +26,8 @@ async def create_new_report_file(
 
     # Add new object to database and commit
     db.add(new_report_file)
-
+    await db.flush()
+    
     # Return created report file object
     return new_report_file
 
