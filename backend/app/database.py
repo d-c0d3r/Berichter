@@ -30,10 +30,7 @@ async_session = async_sessionmaker(engine, expire_on_commit=False)
 async def get_async_db_session():
 
     async with async_session.begin() as session:
-        try:
-            yield session
-        finally:
-            await session.commit()
+        yield session
 
 
 GetAsyncDBSessionDependency = Annotated[AsyncSession, Depends(get_async_db_session)]
