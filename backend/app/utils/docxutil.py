@@ -1,13 +1,12 @@
+import os
+import zipfile
 from datetime import date
 from io import BytesIO
-import os
 
 import docx
-import zipfile
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-
-from app.settings import settings
 from app import helpers, models
+from app.settings import settings
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 
 
 def create_report_file(report_file_number: int, target_date: date):
@@ -15,13 +14,10 @@ def create_report_file(report_file_number: int, target_date: date):
     # Get week bounds
     week_start, week_end = helpers.get_week_bounds(target_date)
 
-    target_report_file = helpers.build_report_file_name(
-        target_date=target_date,
-        report_file_number=report_file_number
-    )
-
     # Create new report file from template and return it's path
-    filepath = os.path.join(settings.REPORTS_DIRECTORY, settings.TEMPLATE_REPORT_FILENAME)
+    filepath = os.path.join(
+        settings.REPORTS_DIRECTORY, settings.TEMPLATE_REPORT_FILENAME
+    )
 
     # Open the report file
     report = docx.Document(filepath)
@@ -62,12 +58,12 @@ def fill_docx_and_get_as_bytes(report_file: models.ReportFile):
         )
 
         # For each report in report file update an appropriate row
-        for day in range(0, 5):
+        for day in range(5):
             row = table.rows[day + 1]
             working_cell = row.cells[1]
 
             # Update an appropriate report for current day if it exists
-            if day in reports_dict.keys():
+            if day in reports_dict:
                 working_cell.paragraphs[0].text = reports_dict[day]
 
     # Save the report to buffer as bytes
@@ -81,12 +77,8 @@ def fill_docx_and_get_as_bytes(report_file: models.ReportFile):
 def report_files_to_zip(report_files: list[models.ReportFile]):
     zip_buffer = BytesIO()
 
-
-
     with zipfile.ZipFile(zip_buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-
         for report_file in report_files:
-
             report_file_bytes = fill_docx_and_get_as_bytes(report_file)
 
             archive.writestr(report_file.filename, report_file_bytes)

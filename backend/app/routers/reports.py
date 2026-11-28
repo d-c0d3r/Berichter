@@ -1,33 +1,25 @@
+import logging
 from datetime import date, timedelta
 from typing import Annotated
-import logging
-
 
 import ollama
+from app import crud, schemas
+from app.database import GetAsyncDBSessionDependency
+from app.settings import settings
 from fastapi import (
     APIRouter,
     Body,
     HTTPException,
-    Query,
-    status,
-    Request,
     Path,
+    Query,
+    Request,
+    status,
 )
 from fastapi.responses import StreamingResponse
 
-from app import crud, schemas, helpers
-
-from app.settings import settings
-from app.database import GetAsyncDBSessionDependency
-
-
-
 logger = logging.getLogger(__name__)
 
-reports_router = APIRouter(
-    prefix="/reports",
-    tags=["Reports"]
-)
+reports_router = APIRouter(prefix="/reports", tags=["Reports"])
 
 
 @reports_router.post(
@@ -40,14 +32,14 @@ async def generate_report(
     request: Request,
     notes: Annotated[str, Body(max_length=400)],
     target_date: Annotated[date, Query()],
-    use_ai: Annotated[bool, Query()]
+    use_ai: Annotated[bool, Query()],
 ):
 
     # Check if target date is a valid workday
     if target_date.weekday() > 4:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Report can be created only on Mo-Fr!"
+            detail="Report can be created only on Mo-Fr!",
         )
 
     async def generate_report(use_ai: bool):
@@ -70,7 +62,7 @@ async def generate_report(
                     model=settings.BERICHTER_MODEL,
                     messages=[message],
                     stream=True,
-                    think=False
+                    think=False,
                 ):
                     chunk = part["message"]["content"]
                     chunks.append(chunk)
@@ -128,7 +120,7 @@ async def get_missing_reports(db: GetAsyncDBSessionDependency):
     current_date = start_date
 
     while current_date <= end_date:
-        if current_date.weekday() in range(0, 5):
+        if current_date.weekday() in range(5):
             all_reports_dates.add(current_date)
         current_date += timedelta(days=1)
 
@@ -138,10 +130,7 @@ async def get_missing_reports(db: GetAsyncDBSessionDependency):
     missing_report_dates = all_reports_dates - existing_report_dates
     count = len(missing_report_dates)
 
-    return {
-        "count": count,
-        "missing_dates": missing_report_dates
-    }
+    return {"count": count, "missing_dates": missing_report_dates}
 
 
 @reports_router.get("/{report_date}", response_model=schemas.ReportResponse)

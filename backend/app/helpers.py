@@ -1,12 +1,10 @@
+import shutil
 from datetime import date, timedelta
 from io import BytesIO
-import shutil
 
-import docx
 import dxpdf
-
-from app.settings import settings
 from app import models
+from app.settings import settings
 
 
 def get_week_bounds(target_date: date):
@@ -88,4 +86,4 @@ def document_to_pdf_bytes(document) -> bytes:
     docx_buffer = BytesIO()
     document.save(docx_buffer)
 
-    return dxpdf.convert(docx_buffer.getvalue()) # type: ignore
+    return dxpdf.convert(docx_buffer.getvalue())  # type: ignore

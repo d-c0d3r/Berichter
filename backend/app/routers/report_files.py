@@ -1,24 +1,11 @@
-from datetime import date
-from typing import Annotated, Literal
-import os
 import urllib.parse
+from datetime import date
+from typing import Annotated
 
-from fastapi import (
-    Depends,
-    APIRouter,
-    HTTPException,
-    Response,
-    status,
-    Request,
-    Query,
-    Path
-)
-from fastapi.responses import Response
-
-from app import crud, schemas, helpers, collections
-from app.utils import ExportUtil, docxutil
+from app import collections, crud, schemas
 from app.database import GetAsyncDBSessionDependency
-
+from app.utils import ExportUtil
+from fastapi import APIRouter, HTTPException, Path, Query, Response, status
 
 report_files_router = APIRouter(prefix="/report-files")
 
@@ -37,7 +24,7 @@ async def get_reports_for_week(
 
     if not report_file:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=f"Keine Berichte vorhanden!"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Keine Berichte vorhanden!"
         )
 
     return report_file
@@ -58,6 +45,7 @@ async def get_reports_for_weeks(
 
     return report_files
 
+
 @report_files_router.post("/archive", response_class=Response)
 async def generate_report_file(
     db: GetAsyncDBSessionDependency,
@@ -66,9 +54,6 @@ async def generate_report_file(
     end_date: Annotated[date, Query()],
 ):
 
-    files = []
-
-
     if start_date > end_date:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -76,10 +61,7 @@ async def generate_report_file(
         )
 
     report_files = await crud.get_report_files_range(
-        db=db,
-        start_date=start_date,
-        end_date=end_date,
-        include_reports=True
+        db=db, start_date=start_date, end_date=end_date, include_reports=True
     )
     exporter = ExportUtil(report_files=list(report_files))
 
@@ -92,8 +74,8 @@ async def generate_report_file(
     encoded_filename = urllib.parse.quote(filename)
 
     headers = {
-        "Content-Disposition": f"attachment; filename=\"{encoded_filename}\"",
-        "Content-Type": mime_type
+        "Content-Disposition": f'attachment; filename="{encoded_filename}"',
+        "Content-Type": mime_type,
     }
 
     return Response(

@@ -1,12 +1,8 @@
-import asyncio
-from typing import Annotated
 
-import ollama
 import uvicorn
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-
 from app.routers import report_files_router, reports_router
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
 

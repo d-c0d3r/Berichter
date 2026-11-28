@@ -1,6 +1,7 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from datetime import date
+
 import ollama
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class BerichterSettings(BaseSettings):

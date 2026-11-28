@@ -1,4 +1,4 @@
-__all__ = ("ReportResponse", "ReportFileWithReportsResponse")
+__all__ = ("ReportFileWithReportsResponse", "ReportResponse")
 
 
 from .report import ReportResponse

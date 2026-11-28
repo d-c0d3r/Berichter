@@ -1,12 +1,10 @@
-from datetime import date, timedelta
-from fileinput import filename
+from datetime import date
 
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import desc, select, update, func
-from sqlalchemy.orm import selectinload
-
+from app import helpers, models
 from app.settings import settings
-from app import models, helpers
+from sqlalchemy import desc, func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 
 async def create_new_report_file(
@@ -57,17 +55,16 @@ async def get_report_files(
 
 
 async def get_report_files_range(
-    db: AsyncSession,
-    start_date: date,
-    end_date: date,
-    include_reports: bool = False
+    db: AsyncSession, start_date: date, end_date: date, include_reports: bool = False
 ):
     # Calculating date range
     week_start, _ = helpers.get_week_bounds(start_date)
     week_end, _ = helpers.get_week_bounds(end_date)
 
     # Search for report files that are in date range
-    stmt = select(models.ReportFile).where(models.ReportFile.week_start.between(week_start, week_end))
+    stmt = select(models.ReportFile).where(
+        models.ReportFile.week_start.between(week_start, week_end)
+    )
 
     if include_reports:
         stmt = stmt.options(selectinload(models.ReportFile.reports))
@@ -77,7 +74,6 @@ async def get_report_files_range(
 
     # Return found result or none
     return report_files
-
 
 
 async def get_report_file_by_date(
@@ -166,12 +162,7 @@ async def get_report_by_date(db: AsyncSession, report_date: date):
 
 async def get_reports(db: AsyncSession, limit: int | None = 100):
 
-    stmt = (
-        select(models.Report)
-        .order_by(
-            desc(models.Report.report_date)
-        )
-    )
+    stmt = select(models.Report).order_by(desc(models.Report.report_date))
 
     if limit is not None:
         stmt = stmt.limit(limit=limit)

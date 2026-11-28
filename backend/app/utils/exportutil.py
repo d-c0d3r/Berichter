@@ -1,14 +1,11 @@
-from io import BytesIO
 import json
-from typing import Literal
+from io import BytesIO
 
-from pypdf import PdfWriter
 import dxpdf
-
-from app import models, helpers
+from app import helpers, models
 from app.collections import ExportReportFileType
 from app.utils import docxutil
-
+from pypdf import PdfWriter
 
 
 class ExportUtil:
@@ -22,11 +19,9 @@ class ExportUtil:
 
         # Fill the dictionary with report files
         for report_file in self.report_files:
-
             # Build the report file name
             report_file_name = helpers.build_report_file_name(
-                report_file_number=report_file.id,
-                target_date=report_file.week_start
+                report_file_number=report_file.id, target_date=report_file.week_start
             )
 
             # Get the dictionary with reports from the report file
@@ -51,7 +46,7 @@ class ExportUtil:
         try:
             for report_file in self.report_files:
                 docx_bytes = docxutil.fill_docx_and_get_as_bytes(report_file)
-                pdf_bytes = dxpdf.convert(docx_bytes) # type: ignore
+                pdf_bytes = dxpdf.convert(docx_bytes)  # type: ignore
                 pdf_buffer = BytesIO(pdf_bytes)
                 pdf_buffers.append(pdf_buffer)
                 writer.append(pdf_buffer)

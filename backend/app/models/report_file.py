@@ -1,12 +1,9 @@
-from sqlalchemy import Integer, Date, Text, String, ForeignKey
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.orm.decl_api import declarative_base
-
-from app.database import Base
-
 from datetime import date
 from typing import TYPE_CHECKING
 
+from app.database import Base
+from sqlalchemy import Date, Integer, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 if TYPE_CHECKING:
     from . import Report
