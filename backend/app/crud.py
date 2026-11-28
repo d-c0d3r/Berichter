@@ -10,7 +10,7 @@ from app import models, helpers
 
 
 async def create_new_report_file(
-    db: AsyncSession, target_date: date, report_number: int
+    db: AsyncSession, target_date: date, report_file_number: int
 ):
 
     # Calculate friday's date
@@ -20,7 +20,7 @@ async def create_new_report_file(
     new_report_file = models.ReportFile(
         week_start=week_start,
         filename=settings.BERICHTSHEFT_BASE_FILENAME.format(
-            report_number=report_number,
+            report_file_number=report_file_number,
             week_start=week_start.strftime("%d.%m.%Y"),
             week_end=week_end.strftime("%d.%m.%Y"),
         ),

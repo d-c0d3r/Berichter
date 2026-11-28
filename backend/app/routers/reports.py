@@ -91,10 +91,10 @@ async def generate_report(
 
         # Create report file if it doesn't exist
         if not report_file:
-            report_number = await crud.get_new_report_file_number(db=db)
+            report_file_number = await crud.get_new_report_file_number(db=db)
 
             report_file = await crud.create_new_report_file(
-                db=db, target_date=target_date, report_number=report_number
+                db=db, target_date=target_date, report_file_number=report_file_number
             )
 
         # Request report
