@@ -10,6 +10,7 @@
   --accent: #315fce;
   --control-border: #d1dae7;
   --control-border-hover: #9db0cd;
+  --pane-x: 28px;
   font: 16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 
@@ -326,6 +327,26 @@ h3 {
 
 .preview-pane h2 {
   font-size: 17px;
+}
+
+.workspace-footer,
+.footer-error {
+  grid-column: 1 / -1;
+}
+
+.workspace-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 20px var(--pane-x);
+  border-top: 1px solid var(--line);
+}
+
+.footer-error {
+  margin: 0;
+  padding: 0 var(--pane-x) 20px;
 }
 
 .report {
@@ -769,6 +790,7 @@ dialog::backdrop {
   .heading,
   .compose-pane,
   .preview-pane {
+    :root { --pane-x: 24px; }
     padding: 24px;
   }
 }
@@ -872,6 +894,7 @@ dialog::backdrop {
 @media (max-width: 720px) {
   :root {
     --bottom-nav-height: 78px;
+    --pane-x: 20px;
   }
 
   html {
@@ -1051,6 +1074,7 @@ dialog::backdrop {
 }
 
 @media (max-width: 370px) {
+    :root { --pane-x: 16px; }
   .date-navigation button {
     font-size: 12px;
   }
