@@ -10,41 +10,6 @@ from fastapi import APIRouter, HTTPException, Path, Query, Response, status
 report_files_router = APIRouter(prefix="/report-files")
 
 
-@report_files_router.get(
-    "/{target_date}", response_model=schemas.ReportFileWithReportsResponse
-)
-async def get_reports_for_week(
-    db: GetAsyncDBSessionDependency,
-    target_date: Annotated[date, Path()],
-):
-
-    report_file = await crud.get_report_file_by_date(
-        db=db, target_date=target_date, include_reports=True
-    )
-
-    if not report_file:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Keine Berichte vorhanden!"
-        )
-
-    return report_file
-
-
-@report_files_router.get(
-    "/", response_model=list[schemas.ReportFileWithReportsResponse]
-)
-async def get_reports_for_weeks(
-    db: GetAsyncDBSessionDependency,
-    limit: Annotated[int, Query()] = 10,
-    offset: Annotated[int, Query()] = 0,
-):
-
-    report_files = await crud.get_report_files(
-        db=db, limit=limit, offset=offset, include_reports=True
-    )
-
-    return report_files
-
 
 @report_files_router.get("/archive", response_class=Response)
 async def generate_report_file(
@@ -83,3 +48,38 @@ async def generate_report_file(
         headers=headers,
         media_type=mime_type,
     )
+
+@report_files_router.get(
+    "/{target_date}", response_model=schemas.ReportFileWithReportsResponse
+)
+async def get_reports_for_week(
+    db: GetAsyncDBSessionDependency,
+    target_date: Annotated[date, Path()],
+):
+
+    report_file = await crud.get_report_file_by_date(
+        db=db, target_date=target_date, include_reports=True
+    )
+
+    if not report_file:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Keine Berichte vorhanden!"
+        )
+
+    return report_file
+
+
+@report_files_router.get(
+    "/", response_model=list[schemas.ReportFileWithReportsResponse]
+)
+async def get_reports_for_weeks(
+    db: GetAsyncDBSessionDependency,
+    limit: Annotated[int, Query()] = 10,
+    offset: Annotated[int, Query()] = 0,
+):
+
+    report_files = await crud.get_report_files(
+        db=db, limit=limit, offset=offset, include_reports=True
+    )
+
+    return report_files
