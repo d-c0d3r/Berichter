@@ -35,7 +35,7 @@ class ExportUtil:
         # Convert the dictionary to a JSON string and encode it to bytes and return it
         return json.dumps(report_files_json, ensure_ascii=False).encode("utf-8")
 
-    def __export_as_docx(self):
+    def __export_as_docx_zip(self):
         return docxutil.report_files_to_zip(self.report_files).getvalue()
 
     def __export_as_pdf(self):

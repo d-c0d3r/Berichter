@@ -4,7 +4,7 @@ import { monday, weekEnd, validDay, shortDate, dayKey } from '../lib/dates';
 
 const ACCEPT: Record<ExportType, string> = {
   json: 'application/json, application/octet-stream',
-  docx: 'application/zip, application/octet-stream',
+  docx_zip: 'application/zip, application/octet-stream',
   pdf: 'application/pdf, application/octet-stream'
 };
 

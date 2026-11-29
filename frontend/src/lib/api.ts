@@ -105,9 +105,9 @@ export async function readGenerated(response: Response, onText: (text: string) =
     reader.releaseLock();
   }
 }
-export type ExportType = 'json' | 'docx' | 'pdf';
+export type ExportType = "json" | "docx_zip" | "pdf";
 
-export const EXPORT_EXT: Record<ExportType, string> = { json: 'json', docx: 'zip', pdf: 'pdf' };
+export const EXPORT_EXT: Record<ExportType, string> = { json: 'json', docx_zip: 'zip', pdf: 'pdf' };
 
 export function archiveFilename(header: string | null, type: ExportType): string {
   const ext = EXPORT_EXT[type];
