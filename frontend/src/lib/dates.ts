@@ -48,3 +48,8 @@ export function shiftWorkday(key: string, offset: number): string {
   }
   return result;
 }
+
+export function todayWorkday(): string {
+  const today = dayKey();
+  return isWeekend(today) ? shiftWorkday(today, -1) : today;
+}
