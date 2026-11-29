@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onBeforeUnmount, reactive, ref } from 'vue';
 import type { View } from './types';
-import { dayKey } from './lib/dates';
+import { dayKey, todayWorkday } from './lib/dates';
 import Navigation from './components/Navigation.vue';
 import ReportEditor from './components/ReportEditor.vue';
 import MissingReports from './components/MissingReports.vue';
@@ -55,7 +55,7 @@ function visible() {
   }
 }
 onMounted(() => {
-  void report.select(dayKey());
+  void report.select(todayWorkday());
   void missing.load();
   void archive.load(true);
   window.addEventListener('hashchange', hashChanged);
@@ -74,7 +74,31 @@ onBeforeUnmount(() => {
 <h1 id="page-title" ref="heading" tabindex="-1">{{descriptions[view][0]}}</h1>
 <p>{{descriptions[view][1]}}</p>
 </header>
-<ReportEditor v-show="view==='tagesbericht'" ref="editor" :day="report.day" :notes="report.notes" :content="report.content" :ai="report.ai" :use-ai="report.useAI" :bypass="report.bypass" :loading="report.loading" :busy="report.busy" :status="report.status" :error="report.error" :length="report.length" :can-save="report.canSave" @select="report.select" @edit="report.edit" @toggle="report.ai=!report.ai" @save="report.save" @stop="report.stop"/>
+<ReportEditor
+  v-show="view === 'tagesbericht'"
+  ref="editor"
+  :day="report.day"
+  :notes="report.notes"
+  :saved="report.saved"
+  :ai="report.ai"
+  :use-ai="report.useAI"
+  :bypass="report.bypass"
+  :loading="report.loading"
+  :generating="report.generating"
+  :saving="report.saving"
+  :busy="report.busy"
+  :status="report.status"
+  :error="report.error"
+  :length="report.length"
+  :can-generate="report.canGenerate"
+  :can-save="report.canSave"
+  @select="report.select"
+  @edit="report.edit"
+  @toggle="report.ai = !report.ai"
+  @generate="report.generate"
+  @save="report.save"
+  @stop="report.stop"
+/>
 <MissingReports v-show="view==='offene-berichte'" :groups="missing.groups" :count="missing.dates.length" :loaded="missing.loaded" :loading="missing.loading" :error="missing.error" :selected="report.day" :busy="report.busy" @refresh="missing.load" @open="openDay($event,true)"/>
 <WeeklyArchive v-show="view==='wochenarchiv'" :weeks="archive.weeks" :loading="archive.loading" :has-more="archive.hasMore" :error="archive.error" :opened="archive.opened" :busy="report.busy" @refresh="archive.load(true)" @more="archive.load()" @export="exportOpen=true" @open="openDay($event)" @toggle="archive.toggle"/>
 </main>
