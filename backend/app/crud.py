@@ -2,7 +2,7 @@ from datetime import date
 
 from app import helpers, models
 from app.settings import settings
-from sqlalchemy import desc, func, select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -39,7 +39,7 @@ async def get_report_files(
     # Search for report files with the specified limit and offset
     stmt = (
         select(models.ReportFile)
-        .order_by(desc(models.ReportFile.week_start))
+        .order_by(models.ReportFile.week_start.desc())
         .limit(limit)
         .offset(offset)
     )
@@ -163,7 +163,7 @@ async def get_report_by_date(db: AsyncSession, report_date: date):
 
 async def get_reports(db: AsyncSession, limit: int | None = 100):
 
-    stmt = select(models.Report).order_by(desc(models.Report.report_date))
+    stmt = select(models.Report).order_by(models.Report.report_date.desc())
 
     if limit is not None:
         stmt = stmt.limit(limit=limit)
