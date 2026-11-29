@@ -27,7 +27,7 @@ async def create_new_report_file(
     # Add new object to database and commit
     db.add(new_report_file)
     await db.flush()
-    
+
     # Return created report file object
     return new_report_file
 
@@ -161,6 +161,18 @@ async def get_report_by_date(db: AsyncSession, report_date: date):
     # Return found report object
     return target_report
 
+
+async def get_reports_dates(db: AsyncSession, limit: int | None = 100):
+
+    stmt = select(models.Report.report_date).order_by(models.Report.report_date.desc())
+
+    if limit is not None:
+        stmt = stmt.limit(limit=limit)
+
+    result = await db.execute(stmt)
+    reports = result.scalars()
+
+    return reports
 
 async def get_reports(db: AsyncSession, limit: int | None = 100):
 
