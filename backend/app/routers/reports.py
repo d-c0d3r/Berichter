@@ -128,8 +128,7 @@ async def get_missing_reports(db: GetAsyncDBSessionDependency):
             all_reports_dates.add(current_date)
         current_date += timedelta(days=1)
 
-    existing_reports = await crud.get_reports(db=db, limit=None)
-    existing_report_dates = set(report.report_date for report in existing_reports)
+    existing_report_dates = set(await crud.get_reports_dates(db=db, limit=None))
 
     missing_report_dates = all_reports_dates - existing_report_dates
     count = len(missing_report_dates)
