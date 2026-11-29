@@ -46,7 +46,7 @@ async def get_reports_for_weeks(
     return report_files
 
 
-@report_files_router.post("/archive", response_class=Response)
+@report_files_router.get("/archive", response_class=Response)
 async def generate_report_file(
     db: GetAsyncDBSessionDependency,
     export_type: Annotated[collections.ExportReportFileType, Query()],
