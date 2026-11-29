@@ -889,6 +889,21 @@ dialog::backdrop {
     grid-column: 1 / -1;
     grid-row: 3;
   }
+
+  .workspace-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .workspace-footer .actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .workspace-footer .actions button {
+    width: 100%;
+  }
 }
 
 @media (max-width: 720px) {
