@@ -17,33 +17,18 @@ from fastapi import (
 )
 from fastapi.responses import StreamingResponse
 
+
 logger = logging.getLogger(__name__)
 
 reports_router = APIRouter(prefix="/reports", tags=["Reports"])
 
 
-@reports_router.post(
-    "/",
-    response_class=StreamingResponse,
-    status_code=status.HTTP_200_OK,
-)
+@reports_router.post("/generate", response_class=StreamingResponse)
 async def generate_report(
-    db: GetAsyncDBSessionDependency,
-    request: Request,
     notes: Annotated[str, Body(max_length=400)],
-    target_date: Annotated[date, Query()],
-    use_ai: Annotated[bool, Query()],
+    use_ai: Annotated[bool, Query()]
 ):
-
-    # Check if target date is a valid workday
-    if target_date.weekday() > 4:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Report can be created only on Mo-Fr!",
-        )
-
     async def generate_report(use_ai: bool):
-
         chunks = []
 
         if notes.lower() in ("urlaub", "krankmeldung"):
@@ -75,40 +60,59 @@ async def generate_report(
             logging.error(f"Failed generating report: {ex}")
             yield notes
 
-        # Build content from generated parts
-        content = "".join(chunks) if chunks else notes
-
-        # Request report file
-        report_file = await crud.get_report_file_by_date(db=db, target_date=target_date)
-
-        # Create report file if it doesn't exist
-        if not report_file:
-            report_file_number = await crud.get_new_report_file_number(db=db)
-
-            report_file = await crud.create_new_report_file(
-                db=db, target_date=target_date, report_file_number=report_file_number
-            )
-
-        # Request report
-        report = await crud.get_report_by_date(db=db, report_date=target_date)
-
-        if not report:
-            # Create report if it doesn't exist
-            report = await crud.create_new_report(
-                db=db, report_file=report_file, report_date=target_date, content=content
-            )
-
-        else:
-            # Update report
-            report = await crud.update_report_by_date(
-                db=db, report_date=target_date, new_content=content
-            )
-
     return StreamingResponse(
         generate_report(use_ai=use_ai),
         status_code=status.HTTP_206_PARTIAL_CONTENT,
         media_type="text/plain",
     )
+
+
+@reports_router.post(
+    "/",
+    response_model=schemas.ReportResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def accept_created_report(
+    db: GetAsyncDBSessionDependency,
+    content: Annotated[str, Body(max_length=400)],
+    target_date: Annotated[date, Query()],
+):
+
+    # Check if target date is a valid workday
+    if target_date.weekday() > 4:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Report can be created only on Mo-Fr!",
+        )
+
+    # Request report file
+    report_file = await crud.get_report_file_by_date(db=db, target_date=target_date)
+
+    # Create report file if it doesn't exist
+    if not report_file:
+        report_file_number = await crud.get_new_report_file_number(db=db)
+
+        report_file = await crud.create_new_report_file(
+            db=db, target_date=target_date, report_file_number=report_file_number
+        )
+
+    # Request report
+    report = await crud.get_report_by_date(db=db, report_date=target_date)
+
+    if not report:
+        # Create report if it doesn't exist
+        report = await crud.create_new_report(
+            db=db, report_file=report_file, report_date=target_date, content=content
+        )
+
+    else:
+        # Update report
+        report = await crud.update_report_by_date(
+            db=db, report_date=target_date, new_content=content
+        )
+
+    return report
+
 
 
 @reports_router.get("/missing")
