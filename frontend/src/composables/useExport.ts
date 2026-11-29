@@ -59,7 +59,7 @@ export function useExport() {
         end_date: last
       });
       const response = await request(`/report-files/archive?${params}`, {
-        method: 'POST',
+        method: 'GET',
         headers: {
           Accept: ACCEPT[type]
         },
