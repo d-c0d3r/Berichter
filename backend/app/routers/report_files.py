@@ -74,7 +74,7 @@ async def generate_report_file(
     encoded_filename = urllib.parse.quote(filename)
 
     headers = {
-        "Content-Disposition": f'attachment; filename="{encoded_filename}"',
+        "Content-Disposition": f"attachment; filename=\"export.{extension}\"; filename*=UTF-8''{encoded_filename}",
         "Content-Type": mime_type,
     }
 
