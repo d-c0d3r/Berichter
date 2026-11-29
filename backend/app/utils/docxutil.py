@@ -38,7 +38,7 @@ def create_report_file(report_file_number: int, target_date: date):
     working_row.cells[3].paragraphs[0].text = str(report_file_number)
     working_row.cells[4].paragraphs[0].text = week_start.strftime("%d.%m")
     working_row.cells[5].paragraphs[0].text = week_end.strftime("%d.%m")
-    working_row.cells[6].paragraphs[0].text = str(date.today().year)
+    working_row.cells[6].paragraphs[0].text = str(week_start.year)
 
     # Save the report file
     return report
