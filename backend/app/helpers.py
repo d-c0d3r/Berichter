@@ -1,8 +1,5 @@
-import shutil
 from datetime import date, timedelta
-from io import BytesIO
 
-import dxpdf
 from app import models
 from app.settings import settings
 
@@ -19,18 +16,6 @@ def get_week_bounds(target_date: date):
     week_end = week_start + timedelta(days=4)
 
     return week_start, week_end
-
-
-def new_report_file_from_template(source: str, target: str) -> str:
-    """
-    Build a new report file from a template file.
-    The new report file is created by copying the template file to the target location.
-
-    :param source: The path to the source template file
-    :param target: The path to the target location for the new report file
-    :return: The path to the new report file
-    """
-    return shutil.copy(source, target)
 
 
 def build_report_file_name(report_file_number: int, target_date: date) -> str:
@@ -80,10 +65,3 @@ def get_dictionary_with_reports_from_report_file(
         reports_dict[report.report_date.weekday()] = report.content
 
     return reports_dict
-
-
-def document_to_pdf_bytes(document) -> bytes:
-    docx_buffer = BytesIO()
-    document.save(docx_buffer)
-
-    return dxpdf.convert(docx_buffer.getvalue())  # type: ignore
