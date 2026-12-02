@@ -1,3 +1,4 @@
+import asyncio
 import urllib.parse
 from datetime import date
 from typing import Annotated
@@ -29,8 +30,8 @@ async def generate_report_file(
         db=db, start_date=start_date, end_date=end_date, include_reports=True
     )
     exporter = ExportUtil(report_files=list(report_files))
+    exported_reports = await asyncio.to_thread(exporter.export, export_type)
 
-    exported_reports = exporter.export(export_type=export_type)
     mime_type = collections.MEDIA_TYPES[export_type]["mime_type"]
     extension = collections.MEDIA_TYPES[export_type]["extension"]
 
