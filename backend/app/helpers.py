@@ -2,12 +2,14 @@ from datetime import date, timedelta
 import logging
 
 import ollama
+import asyncio
 
 from app import models
 from app.settings import settings
 
 
 logger = logging.getLogger(__name__)
+sem = asyncio.Semaphore(1)
 
 
 def get_week_bounds(target_date: date):
@@ -101,8 +103,9 @@ async def generate_and_stream_report(use_ai: bool, notes: str):
 
     try:
         if use_ai:
-            async for chunk in __generate_report_with_ai(notes=notes, chunks=chunks):
-                yield chunk
+            async with sem:
+                async for chunk in __generate_report_with_ai(notes=notes, chunks=chunks):
+                    yield chunk
         else:
             yield notes
 
