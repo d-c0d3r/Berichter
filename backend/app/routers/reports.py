@@ -1,9 +1,9 @@
-import logging
 from datetime import date, timedelta
 from typing import Annotated
 
-import ollama
+
 from app import crud, schemas
+from app.helpers import generate_and_stream_report
 from app.database import GetAsyncDBSessionDependency
 from app.settings import settings
 from fastapi import (
@@ -12,13 +12,10 @@ from fastapi import (
     HTTPException,
     Path,
     Query,
-    Request,
     status,
 )
 from fastapi.responses import StreamingResponse
 
-
-logger = logging.getLogger(__name__)
 
 reports_router = APIRouter(prefix="/reports", tags=["Reports"])
 
@@ -28,40 +25,9 @@ async def generate_report(
     notes: Annotated[str, Body(max_length=400)],
     use_ai: Annotated[bool, Query()]
 ):
-    async def generate_report(use_ai: bool):
-        chunks = []
-
-        if notes.lower() in ("urlaub", "krankmeldung"):
-            use_ai = False
-
-        try:
-            if use_ai:
-                message = {"role": "user", "content": notes}
-
-                # Create new LLM connection if not already set
-                if not settings.OLLAMA_CONNECTION:
-                    settings.OLLAMA_CONNECTION = ollama.AsyncClient(settings.OLLAMA_URL)
-
-                # Generate report using LLM
-                async for part in await settings.OLLAMA_CONNECTION.chat(
-                    model=settings.BERICHTER_MODEL,
-                    messages=[message],
-                    stream=True,
-                    think=False,
-                ):
-                    chunk = part["message"]["content"]
-                    chunks.append(chunk)
-                    yield chunk
-
-            else:
-                yield notes
-
-        except Exception as ex:
-            logging.error(f"Failed generating report: {ex}")
-            yield notes
 
     return StreamingResponse(
-        generate_report(use_ai=use_ai),
+        generate_and_stream_report(use_ai=use_ai, notes=notes),
         status_code=status.HTTP_206_PARTIAL_CONTENT,
         media_type="text/plain",
     )

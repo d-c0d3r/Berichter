@@ -1,7 +1,13 @@
 from datetime import date, timedelta
+import logging
+
+import ollama
 
 from app import models
 from app.settings import settings
+
+
+logger = logging.getLogger(__name__)
 
 
 def get_week_bounds(target_date: date):
@@ -65,3 +71,41 @@ def get_dictionary_with_reports_from_report_file(
         reports_dict[report.report_date.weekday()] = report.content
 
     return reports_dict
+
+
+async def __generate_report_with_ai(notes: str, chunks: list[str]):
+
+    message = {"role": "user", "content": notes}
+
+    # Create new LLM connection if not already set
+    if not settings.OLLAMA_CONNECTION:
+        settings.OLLAMA_CONNECTION = ollama.AsyncClient(settings.OLLAMA_URL)
+
+    # Generate report using LLM
+    async for part in await settings.OLLAMA_CONNECTION.chat(
+        model=settings.BERICHTER_MODEL,
+        messages=[message],
+        stream=True,
+        think=False,
+    ):
+        chunk = part["message"]["content"]
+        chunks.append(chunk)
+        yield chunk
+
+
+async def generate_and_stream_report(use_ai: bool, notes: str):
+    chunks = []
+
+    if notes.lower() in ("urlaub", "krankmeldung"):
+        use_ai = False
+
+    try:
+        if use_ai:
+            async for chunk in __generate_report_with_ai(notes=notes, chunks=chunks):
+                yield chunk
+        else:
+            yield notes
+
+    except Exception as ex:
+        logging.error(f"Failed generating report: {ex}")
+        yield notes
