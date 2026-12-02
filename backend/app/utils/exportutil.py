@@ -1,5 +1,6 @@
 import json
 from io import BytesIO
+from typing import Callable
 
 import dxpdf
 from app import helpers, models
@@ -64,12 +65,11 @@ class ExportUtil:
 
     def export(self, export_type: ExportReportFileType) -> bytes:
 
-        export_function = getattr(self, f"_ExportUtil__export_as_{export_type}", None)
+        EXPORTERS: dict[str, Callable[[], bytes]] = {
+            "json": self.__export_as_json,
+            "docx_zip": self.__export_as_docx_zip,
+            "pdf": self.__export_as_pdf,
+        }
 
-        if export_function:
-            exported_bytes = export_function()
-
-            return exported_bytes
-
-        else:
-            raise ValueError("Unkown export format!")
+        return EXPORTERS[export_type]()
+        
