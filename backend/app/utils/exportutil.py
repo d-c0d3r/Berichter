@@ -1,6 +1,6 @@
 import json
+from collections.abc import Callable
 from io import BytesIO
-from typing import Callable
 
 import dxpdf
 from app import helpers, models
@@ -72,4 +72,3 @@ class ExportUtil:
         }
 
         return EXPORTERS[export_type]()
-        

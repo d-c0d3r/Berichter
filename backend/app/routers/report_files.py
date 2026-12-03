@@ -11,7 +11,6 @@ from fastapi import APIRouter, HTTPException, Path, Query, Response, status
 report_files_router = APIRouter(prefix="/report-files")
 
 
-
 @report_files_router.get("/archive", response_class=Response)
 async def generate_report_file(
     db: GetAsyncDBSessionDependency,
@@ -49,6 +48,7 @@ async def generate_report_file(
         headers=headers,
         media_type=mime_type,
     )
+
 
 @report_files_router.get(
     "/{target_date}", response_model=schemas.ReportFileWithReportsResponse

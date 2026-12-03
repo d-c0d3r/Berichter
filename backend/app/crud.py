@@ -63,9 +63,11 @@ async def get_report_files_range(
     week_end, _ = helpers.get_week_bounds(end_date)
 
     # Search for report files that are in date range
-    stmt = select(models.ReportFile).where(
-        models.ReportFile.week_start.between(week_start, week_end)
-    ).order_by(models.ReportFile.week_start)
+    stmt = (
+        select(models.ReportFile)
+        .where(models.ReportFile.week_start.between(week_start, week_end))
+        .order_by(models.ReportFile.week_start)
+    )
 
     if include_reports:
         stmt = stmt.options(selectinload(models.ReportFile.reports))
@@ -173,6 +175,7 @@ async def get_reports_dates(db: AsyncSession, limit: int | None = 100):
     reports = result.scalars()
 
     return reports
+
 
 async def get_reports(db: AsyncSession, limit: int | None = 100):
 

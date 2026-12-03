@@ -1,10 +1,9 @@
 from datetime import date, timedelta
 from typing import Annotated
 
-
 from app import crud, schemas
-from app.helpers import generate_and_stream_report
 from app.database import GetAsyncDBSessionDependency
+from app.helpers import generate_and_stream_report
 from app.settings import settings
 from fastapi import (
     APIRouter,
@@ -16,14 +15,12 @@ from fastapi import (
 )
 from fastapi.responses import StreamingResponse
 
-
 reports_router = APIRouter(prefix="/reports", tags=["Reports"])
 
 
 @reports_router.post("/generate", response_class=StreamingResponse)
 async def generate_report(
-    notes: Annotated[str, Body(max_length=400)],
-    use_ai: Annotated[bool, Query()]
+    notes: Annotated[str, Body(max_length=400)], use_ai: Annotated[bool, Query()]
 ):
 
     return StreamingResponse(
@@ -78,7 +75,6 @@ async def accept_created_report(
         )
 
     return report
-
 
 
 @reports_router.get("/missing")
