@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 class ReportDateResponse(BaseModel):
     report_dates: list[date]
-
+    count: int
 
 class ReportResponse(BaseModel):
     id: int
