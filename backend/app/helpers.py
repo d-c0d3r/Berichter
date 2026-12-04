@@ -73,16 +73,16 @@ def get_dictionary_with_reports_from_report_file(
     return reports_dict
 
 
-async def __generate_report_with_ai(notes: str, chunks: list[str]):
+async def __generate_report_with_ai(
+    llm: ollama.AsyncClient,
+    notes: str,
+    chunks: list[str]
+):
 
     message = {"role": "user", "content": notes}
 
-    # Create new LLM connection if not already set
-    if not settings.OLLAMA_CONNECTION:
-        settings.OLLAMA_CONNECTION = ollama.AsyncClient(settings.OLLAMA_URL)
-
     # Generate report using LLM
-    async for part in await settings.OLLAMA_CONNECTION.chat(
+    async for part in await llm.chat(
         model=settings.BERICHTER_MODEL,
         messages=[message],
         stream=True,
@@ -93,7 +93,10 @@ async def __generate_report_with_ai(notes: str, chunks: list[str]):
         yield chunk
 
 
-async def generate_and_stream_report(use_ai: bool, notes: str):
+async def generate_and_stream_report(
+    use_ai: bool,
+    llm: ollama.AsyncClient,
+    notes: str):
     chunks = []
 
     if notes.lower() in ("urlaub", "krankmeldung"):
@@ -103,7 +106,7 @@ async def generate_and_stream_report(use_ai: bool, notes: str):
         if use_ai:
             async with sem:
                 async for chunk in __generate_report_with_ai(
-                    notes=notes, chunks=chunks
+                    llm=llm, notes=notes, chunks=chunks
                 ):
                     yield chunk
         else:
