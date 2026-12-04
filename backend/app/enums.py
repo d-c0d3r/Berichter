@@ -1,6 +1,6 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class AbsenceType(Enum, str):
+class AbsenceType(StrEnum, str):
     URLAUB = "Urlaubstag"
     KRANKHEIT = "Krankheit"
