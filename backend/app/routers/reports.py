@@ -58,7 +58,7 @@ async def accept_created_report(
             )
 
     else:
-        content = f"- Abwesend. Grund: {aliases.ABSENCE_ALIASES[absense_type]}"
+        content = aliases.ABSENCE_ALIASES[absense_type]
 
     # Request report file
     report_file = await crud.get_report_file_by_date(db=db, target_date=target_date)

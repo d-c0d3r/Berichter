@@ -9,8 +9,8 @@ MEDIA_TYPES = {
 }
 
 ABSENCE_ALIASES = {
-    AbsenceType.KRANKHEIT: f"- Abwesend. Grund: {AbsenceType.KRANKHEIT}",
-    AbsenceType.URLAUB: f"- Abwesend. Grund: {AbsenceType.URLAUB}",
+    AbsenceType.KRANKHEIT: f"- Abwesend. Grund: {AbsenceType.KRANKHEIT}.",
+    AbsenceType.URLAUB: f"- Abwesend. Grund: {AbsenceType.URLAUB}.",
 }
 
 
