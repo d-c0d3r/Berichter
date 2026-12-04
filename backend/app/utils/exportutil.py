@@ -21,9 +21,7 @@ class ExportUtil:
         # Fill the dictionary with report files
         for report_file in self.report_files:
             # Build the report file name
-            report_file_name = helpers.build_report_file_name(
-                report_file_number=report_file.id, target_date=report_file.week_start
-            )
+            report_file_name = report_file.filename
 
             # Get the dictionary with reports from the report file
             reports_dict = helpers.get_dictionary_with_reports_from_report_file(
