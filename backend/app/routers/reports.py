@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from typing import Annotated
 
-from app import crud, schemas
+from app import crud, schemas, enums, aliases
 from app.database import GetAsyncDBSessionDependency
 from app.helpers import generate_and_stream_report
 from app.settings import settings
@@ -34,25 +34,31 @@ async def generate_report(
 )
 async def accept_created_report(
     db: GetAsyncDBSessionDependency,
-    content: Annotated[str, Body(min_length=1, max_length=400)],
+    content: Annotated[str, Body(max_length=400)],
     target_date: Annotated[date, Query()],
     request: Request,
+    abscense_type: Annotated[enums.AbsenceType | None, Query()] = None
 ):
-    content = content.strip()
 
-    # Check if content contains any text
-    if not content:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Content must not be empty",
-        )
-        
     # Check if target date is a valid workday
     if target_date.weekday() > 4:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Report can be created only on Mo-Fr!",
         )
+
+    if abscense_type is None:
+        content = content.strip()
+
+        # Check if content contains any text
+        if not content:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Content must not be empty",
+            )
+
+    else:
+        content = f"- Abwesend. Grund: {aliases.ABSENCE_ALIACES.get(abscense_type)}"
 
     # Request report file
     report_file = await crud.get_report_file_by_date(db=db, target_date=target_date)
