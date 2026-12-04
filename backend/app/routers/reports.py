@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from typing import Annotated
 
-from app import crud, schemas, enums, aliases
+from app import aliases, crud, enums, schemas
 from app.database import GetAsyncDBSessionDependency
 from app.helpers import generate_and_stream_report
 from app.settings import settings
@@ -37,7 +37,7 @@ async def accept_created_report(
     content: Annotated[str, Body(max_length=400)],
     target_date: Annotated[date, Query()],
     request: Request,
-    abscense_type: Annotated[enums.AbsenceType | None, Query()] = None
+    absense_type: Annotated[enums.AbsenceType | None, Query()] = None,
 ):
 
     # Check if target date is a valid workday
@@ -47,7 +47,7 @@ async def accept_created_report(
             detail="Report can be created only on Mo-Fr!",
         )
 
-    if abscense_type is None:
+    if absense_type is None:
         content = content.strip()
 
         # Check if content contains any text
@@ -58,7 +58,7 @@ async def accept_created_report(
             )
 
     else:
-        content = f"- Abwesend. Grund: {aliases.ABSENCE_ALIACES.get(abscense_type)}"
+        content = f"- Abwesend. Grund: {aliases.ABSENCE_ALIASES[absense_type]}"
 
     # Request report file
     report_file = await crud.get_report_file_by_date(db=db, target_date=target_date)

@@ -2,6 +2,7 @@ from datetime import date
 
 from pydantic import BaseModel
 
+
 class ReportDateResponse(BaseModel):
     report_dates: list[date]
 

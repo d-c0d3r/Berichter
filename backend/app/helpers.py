@@ -108,5 +108,5 @@ async def generate_and_stream_report(use_ai: bool, llm: ollama.AsyncClient, note
             yield notes
 
     except Exception as ex:
-        logging.error(f"Failed generating report: {ex}")
+        logging.exception(f"Failed generating report: {ex}")
         yield notes

@@ -1,6 +1,6 @@
 import typing
-from enums import AbsenceType
 
+from enums import AbsenceType
 
 MEDIA_TYPES = {
     "json": {"mime_type": "application/json", "extension": "json"},
@@ -8,9 +8,9 @@ MEDIA_TYPES = {
     "pdf": {"mime_type": "application/pdf", "extension": "pdf"},
 }
 
-ABSENCE_ALIACES = {
+ABSENCE_ALIASES = {
     AbsenceType.KRANKHEIT: f"- Abwesend. Grund: {AbsenceType.KRANKHEIT}",
-    AbsenceType.URLAUB: f"- Abwesend. Grund: {AbsenceType.URLAUB}"
+    AbsenceType.URLAUB: f"- Abwesend. Grund: {AbsenceType.URLAUB}",
 }
 
 

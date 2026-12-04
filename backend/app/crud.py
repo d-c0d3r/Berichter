@@ -1,8 +1,6 @@
 from datetime import date
 
 from app import helpers, models
-from app.settings import settings
-
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -13,18 +11,14 @@ async def create_new_report_file(
 ):
 
     # Calculate friday's date
-    week_start, week_end = helpers.get_week_bounds(target_date)
+    week_start, _ = helpers.get_week_bounds(target_date)
 
     filename = helpers.build_report_file_name(
-        report_file_number=report_file_number,
-        target_date=target_date
+        report_file_number=report_file_number, target_date=target_date
     )
 
     # Create new report file object
-    new_report_file = models.ReportFile(
-        week_start=week_start,
-        filename=filename
-    )
+    new_report_file = models.ReportFile(week_start=week_start, filename=filename)
 
     # Add new object to database and commit
     db.add(new_report_file)
