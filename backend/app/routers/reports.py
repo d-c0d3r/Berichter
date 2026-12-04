@@ -89,7 +89,7 @@ async def accept_created_report(
     return report
 
 
-@reports_router.get("/missing", response_model=list[schemas.ReportDateResponse])
+@reports_router.get("/missing", response_model=schemas.ReportDateResponse)
 async def get_missing_reports(db: GetAsyncDBSessionDependency):
 
     all_reports_dates = set()
@@ -107,7 +107,10 @@ async def get_missing_reports(db: GetAsyncDBSessionDependency):
     missing_report_dates = all_reports_dates - existing_report_dates
     count = len(missing_report_dates)
 
-    return {"count": count, "missing_dates": missing_report_dates}
+    return schemas.ReportDateResponse(
+        report_dates=list(missing_report_dates),
+        count=count
+    )
 
 
 @reports_router.get("/{report_date}", response_model=schemas.ReportResponse)
