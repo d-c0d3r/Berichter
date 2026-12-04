@@ -3,7 +3,7 @@ import urllib.parse
 from datetime import date
 from typing import Annotated
 
-from app import collections, crud, schemas
+from app import aliases, crud, schemas
 from app.database import GetAsyncDBSessionDependency
 from app.utils import ExportUtil
 from fastapi import APIRouter, HTTPException, Path, Query, Response, status
@@ -14,7 +14,7 @@ report_files_router = APIRouter(prefix="/report-files")
 @report_files_router.get("/archive", response_class=Response)
 async def generate_report_file(
     db: GetAsyncDBSessionDependency,
-    export_type: Annotated[collections.ExportReportFileType, Query()],
+    export_type: Annotated[aliases.ExportReportFileType, Query()],
     start_date: Annotated[date, Query()],
     end_date: Annotated[date, Query()],
 ):
@@ -31,8 +31,8 @@ async def generate_report_file(
     exporter = ExportUtil(report_files=list(report_files))
     exported_reports = await asyncio.to_thread(exporter.export, export_type)
 
-    mime_type = collections.MEDIA_TYPES[export_type]["mime_type"]
-    extension = collections.MEDIA_TYPES[export_type]["extension"]
+    mime_type = aliases.MEDIA_TYPES[export_type]["mime_type"]
+    extension = aliases.MEDIA_TYPES[export_type]["extension"]
 
     filename = f"Berichtshefte {start_date.strftime('%Y-%m-%d')}-{end_date.strftime('%Y-%m-%d')}.{extension}"
 
