@@ -1,9 +1,8 @@
 from contextlib import asynccontextmanager
 
+import ollama
 from app.routers import report_files_router, reports_router
 from app.settings import settings
-
-import ollama
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -13,6 +12,7 @@ async def lifespan(app: FastAPI):
     async with ollama.AsyncClient(settings.OLLAMA_URL) as async_llm_client:
         app.state.ollama = async_llm_client
         yield
+
 
 app = FastAPI(lifespan=lifespan)
 

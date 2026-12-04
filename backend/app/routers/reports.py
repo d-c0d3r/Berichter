@@ -1,21 +1,11 @@
 from datetime import date, timedelta
 from typing import Annotated
 
-
 from app import crud, schemas
 from app.database import GetAsyncDBSessionDependency
 from app.helpers import generate_and_stream_report
 from app.settings import settings
-
-from fastapi import (
-    APIRouter,
-    Body,
-    HTTPException,
-    Path,
-    Query,
-    status,
-    Request
-)
+from fastapi import APIRouter, Body, HTTPException, Path, Query, Request, status
 from fastapi.responses import StreamingResponse
 
 reports_router = APIRouter(prefix="/reports", tags=["Reports"])
@@ -25,14 +15,13 @@ reports_router = APIRouter(prefix="/reports", tags=["Reports"])
 async def generate_report(
     notes: Annotated[str, Body(max_length=400)],
     use_ai: Annotated[bool, Query()],
-    request: Request
+    request: Request,
 ):
 
     return StreamingResponse(
         generate_and_stream_report(
-            use_ai=use_ai,
-            llm=request.app.state.ollama,
-            notes=notes),
+            use_ai=use_ai, llm=request.app.state.ollama, notes=notes
+        ),
         status_code=status.HTTP_206_PARTIAL_CONTENT,
         media_type="text/plain",
     )
@@ -47,7 +36,7 @@ async def accept_created_report(
     db: GetAsyncDBSessionDependency,
     content: Annotated[str, Body(max_length=400)],
     target_date: Annotated[date, Query()],
-    request: Request
+    request: Request,
 ):
 
     # Check if target date is a valid workday
@@ -74,10 +63,7 @@ async def accept_created_report(
     if not report:
         # Create report if it doesn't exist
         report = await crud.create_new_report(
-            db=db,
-            report_file=report_file,
-            report_date=target_date,
-            content=content
+            db=db, report_file=report_file, report_date=target_date, content=content
         )
 
     else:

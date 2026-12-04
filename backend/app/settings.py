@@ -1,6 +1,5 @@
 from datetime import date
 
-import ollama
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
