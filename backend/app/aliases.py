@@ -1,6 +1,6 @@
 import typing
 
-from enums import AbsenceType
+from app.enums import AbsenceType
 
 MEDIA_TYPES = {
     "json": {"mime_type": "application/json", "extension": "json"},

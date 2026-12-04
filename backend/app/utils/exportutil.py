@@ -4,7 +4,7 @@ from io import BytesIO
 
 import dxpdf
 from app import helpers, models
-from app.collections import ExportReportFileType
+from app.aliases import ExportReportFileType
 from app.utils import docxutil
 from pypdf import PdfWriter
 
