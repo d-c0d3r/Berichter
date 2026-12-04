@@ -34,11 +34,19 @@ async def generate_report(
 )
 async def accept_created_report(
     db: GetAsyncDBSessionDependency,
-    content: Annotated[str, Body(max_length=400)],
+    content: Annotated[str, Body(min_length=1, max_length=400)],
     target_date: Annotated[date, Query()],
     request: Request,
 ):
+    content = content.strip()
 
+    # Check if content contains any text
+    if not content:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Content must not be empty",
+        )
+        
     # Check if target date is a valid workday
     if target_date.weekday() > 4:
         raise HTTPException(
