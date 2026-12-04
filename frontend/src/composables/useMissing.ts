@@ -34,9 +34,9 @@ export function useMissing() {
       const body = await (await request('/reports/missing', {
         signal: controller.signal
       })).json();
-      if (!Array.isArray(body?.missing_dates) || !body.missing_dates.every(validDay)) throw new Error('Ungültige Antwort: missing_dates erwartet.');
+      if (!Array.isArray(body?.report_dates) || !body.report_dates.every(validDay)) throw new Error('Ungültige Antwort: report_dates erwartet.');
       if (version !== revision) return;
-      dates.value = [...new Set<string>(body.missing_dates)].sort();
+      dates.value = [...new Set<string>(body.report_dates)].sort();
       loaded.value = true;
     } catch (e) {
       if (version === revision && !aborted(e)) error.value = message(e);
