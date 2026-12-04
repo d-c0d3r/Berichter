@@ -168,7 +168,7 @@ async def get_reports_dates(db: AsyncSession, limit: int | None = 100):
         stmt = stmt.limit(limit=limit)
 
     result = await db.execute(stmt)
-    reports = result.scalars()
+    reports = result.scalars().all()
 
     return reports
 
