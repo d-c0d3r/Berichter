@@ -1,4 +1,4 @@
-import uvicorn
+
 from app.routers import report_files_router, reports_router
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,6 +20,3 @@ app.add_middleware(
 
 app.include_router(report_files_router, prefix="/api/v1")
 app.include_router(reports_router, prefix="/api/v1")
-
-if __name__ == "__main__":
-    uvicorn.run("main:app", reload=True)
