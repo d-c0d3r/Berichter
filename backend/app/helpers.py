@@ -3,6 +3,7 @@ import logging
 from datetime import date, timedelta
 
 import ollama
+
 from app import models
 from app.settings import settings
 
@@ -22,6 +23,7 @@ def get_new_apprenticeship_week_number(target_date: date):
     week_start, _ = get_week_bounds(target_date=target_date)
 
     return ((week_start - first_monday).days // 7) + 1
+
 
 def get_week_bounds(target_date: date):
     """

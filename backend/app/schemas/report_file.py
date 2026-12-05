@@ -1,7 +1,8 @@
 from datetime import date
 
-from app.schemas import ReportResponse
 from pydantic import BaseModel, ConfigDict
+
+from app.schemas import ReportResponse
 
 
 class ReportFileWithReportsResponse(BaseModel):

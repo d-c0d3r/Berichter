@@ -1,10 +1,11 @@
 from typing import Annotated
 
-from app.settings import settings
 from fastapi import Depends
 from sqlalchemy import MetaData
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
+
+from app.settings import settings
 
 NAMING_CONVENTION = {
     "ix": "ix_%(column_0_label)s",
