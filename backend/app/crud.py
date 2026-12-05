@@ -98,20 +98,6 @@ async def get_report_file_by_date(
     return target_report_file
 
 
-async def get_new_report_file_number(db: AsyncSession):
-
-    stmt = select(func.count()).select_from(models.ReportFile)
-
-    count = await db.scalar(stmt)
-
-    if isinstance(count, int):
-        count += 1
-
-        return count
-
-    return 1
-
-
 async def create_new_report(
     db: AsyncSession, report_file: models.ReportFile, report_date: date, content: str
 ):
