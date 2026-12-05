@@ -32,7 +32,7 @@ async def generate_report(
         generate_and_stream_report(
             use_ai=use_ai, llm=request.app.state.ollama, notes=notes
         ),
-        status_code=status.HTTP_206_PARTIAL_CONTENT,
+        status_code=status.HTTP_200_OK,
         media_type="text/plain",
     )
 
