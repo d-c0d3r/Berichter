@@ -47,7 +47,7 @@ async def accept_created_report(
     content: Annotated[str, Body(max_length=400)],
     target_date: Annotated[date, Query()],
     request: Request,
-    absense_type: Annotated[enums.AbsenceType | None, Query()] = None,
+    absence_type: Annotated[enums.AbsenceType | None, Query()] = None,
 ):
 
     # Check if target date is a valid workday
@@ -57,7 +57,7 @@ async def accept_created_report(
             detail="Report can be created only on Mo-Fr!",
         )
 
-    if absense_type is None:
+    if absence_type is None:
         content = content.strip()
 
         # Check if content contains any text
@@ -68,7 +68,7 @@ async def accept_created_report(
             )
 
     else:
-        content = aliases.ABSENCE_ALIASES[absense_type]
+        content = aliases.ABSENCE_ALIASES[absence_type]
 
     # Request report file
     report_file = await crud.get_report_file_by_date(db=db, target_date=target_date)
