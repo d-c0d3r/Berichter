@@ -92,12 +92,16 @@ onBeforeUnmount(() => {
   :length="report.length"
   :can-generate="report.canGenerate"
   :can-save="report.canSave"
+  :absence-types="report.absenceTypes"
+  :absence-type="report.absenceType"
+  @absence="report.absenceType = $event"
   @select="report.select"
   @edit="report.edit"
   @toggle="report.ai = !report.ai"
   @generate="report.generate"
   @save="report.save"
   @stop="report.stop"
+
 />
 <MissingReports v-show="view==='offene-berichte'" :groups="missing.groups" :count="missing.dates.length" :loaded="missing.loaded" :loading="missing.loading" :error="missing.error" :selected="report.day" :busy="report.busy" @refresh="missing.load" @open="openDay($event,true)"/>
 <WeeklyArchive v-show="view==='wochenarchiv'" :weeks="archive.weeks" :loading="archive.loading" :has-more="archive.hasMore" :error="archive.error" :opened="archive.opened" :busy="report.busy" @refresh="archive.load(true)" @more="archive.load()" @export="exportOpen=true" @open="openDay($event)" @toggle="archive.toggle"/>

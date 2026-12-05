@@ -22,6 +22,8 @@ const props = defineProps<{
   length: number;
   canGenerate: boolean;
   canSave: boolean;
+  absenceTypes: string[];
+  absenceType: string;
 }>();
 const emit = defineEmits<{
   select: [key: string];
@@ -30,6 +32,7 @@ const emit = defineEmits<{
   generate: [];
   save: [];
   stop: [];
+  absence: [value: string];
 }>();
 
 function step(offset: number) {
@@ -103,8 +106,15 @@ onBeforeUnmount(() => clearTimeout(timer));
         <span class="ai-switch-thumb"/>
       </button>
     </div>
+    <div class="absence-select">
+         <label for="absence">Abwesenheit</label>
+         <select id="absence" :value="absenceType" :disabled="busy" @change="emit('absence', ($event.target as HTMLSelectElement).value)">
+           <option value="">Keine – normaler Arbeitstag</option>
+           <option v-for="t in absenceTypes" :key="t" :value="t">{{ t }}</option>
+         </select>
+    </div>
     <label class="notes-label" for="notes">{{day===dayKey()?'Was hast du heute gemacht?':'Was hast du an diesem Tag gemacht?'}}</label>
-    <textarea id="notes" ref="noteArea" :value="notes" :disabled="busy" aria-describedby="notes-length editor-limit-warning" placeholder="Zum Beispiel:&#10;Linux-Server eingerichtet&#10;DNS-Fehler untersucht&#10;Ergebnisse dokumentiert" @input="emit('edit',($event.target as HTMLTextAreaElement).value)"/>
+    <textarea id="notes" ref="noteArea" :value="notes" :disabled="busy || !!absenceType" aria-describedby="notes-length editor-limit-warning" placeholder="Zum Beispiel:&#10;Linux-Server eingerichtet&#10;DNS-Fehler untersucht&#10;Ergebnisse dokumentiert" @input="emit('edit',($event.target as HTMLTextAreaElement).value)"/>
     <div class="row hint">
       <span>Entwurf nur in diesem Tab</span>
       <span id="notes-length" :class="{danger:length>MAX_NOTES}">{{length}} / {{MAX_NOTES}}</span>
