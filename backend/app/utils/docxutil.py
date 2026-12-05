@@ -4,10 +4,9 @@ from datetime import date
 from io import BytesIO
 
 import docx
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-
 from app import helpers, models
 from app.settings import settings
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 
 
 def create_report_file(target_date: date):

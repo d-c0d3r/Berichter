@@ -1,10 +1,9 @@
 from datetime import date
 from typing import TYPE_CHECKING
 
+from app.database import Base
 from sqlalchemy import Date, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-from app.database import Base
 
 if TYPE_CHECKING:
     from . import Report

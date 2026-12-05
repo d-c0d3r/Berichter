@@ -3,11 +3,10 @@ from collections.abc import Callable
 from io import BytesIO
 
 import dxpdf
-from pypdf import PdfWriter
-
 from app import helpers, models
 from app.aliases import ExportReportFileType
 from app.utils import docxutil
+from pypdf import PdfWriter
 
 
 class ExportUtil:

@@ -3,7 +3,6 @@ import logging
 from datetime import date, timedelta
 
 import ollama
-
 from app import models
 from app.settings import settings
 
@@ -88,9 +87,7 @@ def get_dictionary_with_reports_from_report_file(
     return reports_dict
 
 
-async def __generate_report_with_ai(
-    llm: ollama.AsyncClient, notes: str
-):
+async def __generate_report_with_ai(llm: ollama.AsyncClient, notes: str):
 
     message = {"role": "user", "content": notes}
 
@@ -112,9 +109,7 @@ async def generate_and_stream_report(use_ai: bool, llm: ollama.AsyncClient, note
     try:
         if use_ai:
             async with sem:
-                async for chunk in __generate_report_with_ai(
-                    llm=llm, notes=notes
-                ):
+                async for chunk in __generate_report_with_ai(llm=llm, notes=notes):
                     yield chunk
         else:
             yield notes

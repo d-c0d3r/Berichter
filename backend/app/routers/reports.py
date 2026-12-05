@@ -1,13 +1,11 @@
 from datetime import date, timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, Body, HTTPException, Path, Query, Request, status
-from fastapi.responses import StreamingResponse
-
 from app import aliases, crud, enums, helpers, schemas
 from app.database import GetAsyncDBSessionDependency
-from app.helpers import generate_and_stream_report
 from app.settings import settings
+from fastapi import APIRouter, Body, HTTPException, Path, Query, Request, status
+from fastapi.responses import StreamingResponse
 
 reports_router = APIRouter(prefix="/reports", tags=["Reports"])
 
@@ -16,9 +14,7 @@ reports_router = APIRouter(prefix="/reports", tags=["Reports"])
 async def get_absence_types():
     absence_types = [absence_type for absence_type in enums.AbsenceType]
 
-    return {
-        "absence_types": absence_types
-    }
+    return {"absence_types": absence_types}
 
 
 @reports_router.post("/generate", response_class=StreamingResponse)
@@ -29,7 +25,7 @@ async def generate_report(
 ):
 
     return StreamingResponse(
-        generate_and_stream_report(
+        helpers.generate_and_stream_report(
             use_ai=use_ai, llm=request.app.state.ollama, notes=notes
         ),
         status_code=status.HTTP_200_OK,
