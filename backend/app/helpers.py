@@ -89,7 +89,7 @@ def get_dictionary_with_reports_from_report_file(
 
 
 async def __generate_report_with_ai(
-    llm: ollama.AsyncClient, notes: str, chunks: list[str]
+    llm: ollama.AsyncClient, notes: str
 ):
 
     message = {"role": "user", "content": notes}
@@ -102,13 +102,10 @@ async def __generate_report_with_ai(
         think=False,
     ):
         chunk = part["message"]["content"]
-        chunks.append(chunk)
         yield chunk
 
 
 async def generate_and_stream_report(use_ai: bool, llm: ollama.AsyncClient, notes: str):
-    chunks = []
-
     if notes.lower() in ("urlaub", "krankmeldung"):
         use_ai = False
 
@@ -116,7 +113,7 @@ async def generate_and_stream_report(use_ai: bool, llm: ollama.AsyncClient, note
         if use_ai:
             async with sem:
                 async for chunk in __generate_report_with_ai(
-                    llm=llm, notes=notes, chunks=chunks
+                    llm=llm, notes=notes
                 ):
                     yield chunk
         else:
