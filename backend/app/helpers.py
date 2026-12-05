@@ -10,6 +10,19 @@ logger = logging.getLogger(__name__)
 sem = asyncio.Semaphore(1)
 
 
+def get_new_apprenticeship_week_number(target_date: date):
+    """
+    Get the week number for a given target date.
+
+    :param target_date: The target date
+    :return: The week number for the target date
+    """
+
+    first_monday, _ = get_week_bounds(settings.AUSBILDUNG_START_DATE)
+    week_start, _ = get_week_bounds(target_date=target_date)
+
+    return ((week_start - first_monday).days // 7) + 1
+
 def get_week_bounds(target_date: date):
     """
     Get the start and end dates of the week containing the target date.
