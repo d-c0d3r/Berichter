@@ -1140,3 +1140,25 @@ dialog::backdrop {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+
+.absence-select {
+  display: grid;
+  gap: 6px;
+  margin-top: 20px;
+}
+
+.absence-select label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.absence-select select {
+  min-height: 44px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background-color: #fff;
+  color: var(--text);
+  font-size: 14px;
+}
