@@ -103,8 +103,6 @@ async def __generate_report_with_ai(llm: ollama.AsyncClient, notes: str):
 
 
 async def generate_and_stream_report(use_ai: bool, llm: ollama.AsyncClient, notes: str):
-    if notes.lower() in ("urlaub", "krankmeldung"):
-        use_ai = False
 
     try:
         if use_ai:
