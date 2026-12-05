@@ -1,10 +1,11 @@
 from datetime import date, timedelta
 from typing import Annotated
 
-from app import aliases, crud, enums, schemas
+from app import aliases, crud, enums, schemas, helpers
 from app.database import GetAsyncDBSessionDependency
 from app.helpers import generate_and_stream_report
 from app.settings import settings
+
 from fastapi import APIRouter, Body, HTTPException, Path, Query, Request, status
 from fastapi.responses import StreamingResponse
 
@@ -65,7 +66,7 @@ async def accept_created_report(
 
     # Create report file if it doesn't exist
     if not report_file:
-        report_file_number = await crud.get_new_report_file_number(db=db)
+        report_file_number = helpers.get_new_apprenticeship_week_number(target_date=target_date)
 
         report_file = await crud.create_new_report_file(
             db=db, target_date=target_date, report_file_number=report_file_number
