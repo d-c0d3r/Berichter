@@ -9,10 +9,11 @@ from app.settings import settings
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
 
-def create_report_file(report_file_number: int, target_date: date):
+def create_report_file(target_date: date):
 
-    # Get week bounds
+    # Get week bounds and report file number
     week_start, week_end = helpers.get_week_bounds(target_date)
+    report_file_number = helpers.get_new_apprenticeship_week_number(target_date=target_date)
 
     # Create new report file from template and return it's path
     filepath = os.path.join(
@@ -47,7 +48,7 @@ def create_report_file(report_file_number: int, target_date: date):
 def fill_docx_and_get_as_bytes(report_file: models.ReportFile):
 
     report_file_document = create_report_file(
-        report_file_number=report_file.id, target_date=report_file.week_start
+        target_date=report_file.week_start
     )
 
     if report_file.reports:
