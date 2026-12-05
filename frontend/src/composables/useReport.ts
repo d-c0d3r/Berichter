@@ -12,6 +12,8 @@ export function useReport(onSaved: (key: string) => Promise<void>) {
   const saving = ref(false);
   const status = ref('');
   const error = ref('');
+  const absenceTypes = ref<string[]>([]);
+  const absenceType = ref('');
 
   const drafts = shallowReactive(new Map<string, string>());
   let dayController: AbortController | undefined;
@@ -24,9 +26,23 @@ export function useReport(onSaved: (key: string) => Promise<void>) {
   const bypass = computed(() => ['urlaub', 'krankmeldung'].includes(notes.value.trim().toLowerCase()));
   const useAI = computed(() => ai.value && !bypass.value);
 
+  const hasAbsence = computed(() => absenceType.value !== '');
   const ready = computed(() => !busy.value && !loading.value && !!notes.value.trim() && length.value <= MAX_NOTES);
-  const canGenerate = computed(() => ready.value && useAI.value);
-  const canSave = computed(() => ready.value && !isWeekend(day.value) && notes.value.trim() !== saved.value);
+  const canGenerate = computed(() => ready.value && useAI.value && !hasAbsence.value);
+  const canSave = computed(() =>
+    !busy.value && !loading.value && !isWeekend(day.value) &&
+    (hasAbsence.value || (ready.value && notes.value.trim() !== saved.value))
+  );
+
+  async function loadAbsenceTypes() {
+    try {
+      const body = await (await request('/reports/absence-types')).json();
+      if (Array.isArray(body?.absence_types)) absenceTypes.value = body.absence_types;
+    } catch {
+      absenceTypes.value = [];
+    }
+  }
+  void loadAbsenceTypes();
 
   function setNotes(value: string) {
     notes.value = value;
@@ -41,6 +57,7 @@ export function useReport(onSaved: (key: string) => Promise<void>) {
     const controller = new AbortController();
     dayController = controller;
     day.value = key;
+    absenceType.value = '';
     notes.value = drafts.get(key) ?? '';
     saved.value = '';
     error.value = '';
@@ -102,7 +119,8 @@ export function useReport(onSaved: (key: string) => Promise<void>) {
   async function save() {
     if (!canSave.value) return;
     const key = day.value;
-    const text = notes.value.trim();
+    const absence = absenceType.value;
+    const text = absence ? '' : notes.value.trim();
     const controller = new AbortController();
     saveController = controller;
     saving.value = true;
@@ -110,6 +128,7 @@ export function useReport(onSaved: (key: string) => Promise<void>) {
     status.value = 'Wird gespeichert …';
     try {
       const params = new URLSearchParams({ target_date: key });
+      if (absence) params.set('absence_type', absence);
       await request(`/reports/?${params}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -118,10 +137,11 @@ export function useReport(onSaved: (key: string) => Promise<void>) {
       });
       status.value = 'Speicherung wird geprüft …';
       const report = await getReport(key, controller.signal);
-      if (!report || report.content !== text) throw new Error('Speicherung nicht bestätigt. Text als Sicherung kopieren.');
+      if (!report || (!absence && report.content !== text)) throw new Error('Speicherung nicht bestätigt. Text als Sicherung kopieren.');
       saved.value = report.content;
       notes.value = report.content;
       drafts.delete(key);
+      absenceType.value = '';
       status.value = 'In Datenbank gespeichert';
     } catch (e) {
       status.value = aborted(e) ? 'Gestoppt · Speicherung nicht bestätigt' : 'Fehler · Speicherung nicht bestätigt';
@@ -156,6 +176,7 @@ export function useReport(onSaved: (key: string) => Promise<void>) {
 
   return {
     day, notes, saved, ai, loading, generating, saving, busy, status, error,
+    absenceTypes, absenceType,
     length, bypass, useAI, canGenerate, canSave,
     select, generate, save, stop, edit: setNotes
   };
