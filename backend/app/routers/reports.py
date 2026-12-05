@@ -12,6 +12,15 @@ from app.settings import settings
 reports_router = APIRouter(prefix="/reports", tags=["Reports"])
 
 
+@reports_router.get("/absence-types")
+async def get_absence_types():
+    absence_types = [absence_type for absence_type in enums.AbsenceType]
+
+    return {
+        "absence_types": absence_types
+    }
+
+
 @reports_router.post("/generate", response_class=StreamingResponse)
 async def generate_report(
     notes: Annotated[str, Body(max_length=400)],
